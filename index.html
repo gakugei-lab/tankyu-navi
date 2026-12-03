@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>グローカル DX 課題研究Ⅱ 探究おたすけナビ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #ecfeff 0%, #f0fdf4 50%, #f0f9ff 100%);
+            color: #0f172a;
+        }
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #ecfeff; }
+        ::-webkit-scrollbar-thumb { background: #67e8f9; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+        
+        .fade-in { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 瀬戸内ブルー＆エメラルド風カードと立体ボタン */
+        .pop-card {
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(8, 145, 178, 0.10), 0 4px 10px -2px rgba(16, 185, 129, 0.04);
+            border: 2px solid #cffafe;
+        }
+        .pop-btn {
+            transition: all 0.15s ease;
+            box-shadow: 0 3px 0 rgba(14, 116, 144, 0.16);
+        }
+        .pop-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(14, 116, 144, 0.16);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 通知トースト（alert()の代替） -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 最上部グローバルヘッダー（瀬戸内ブルー＆エメラルド） -->
+    <header class="bg-gradient-to-r from-sky-600 via-cyan-600 to-emerald-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 select-none">
+                <div class="bg-white text-cyan-600 p-2.5 rounded-2xl flex items-center justify-center shadow-md transform -rotate-3">
+                    <i class="fa-solid fa-compass text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase tracking-wider text-emerald-100 font-extrabold block leading-none">OKAYAMA GAKUGEIKAN CAMPUS</span>
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight drop-shadow-xs">グローカル DX 課題研究Ⅱ 探究おたすけナビ</h1>
+                </div>
+            </div>
+
+            <!-- 単発利用向け：サンプル入力＆リセットボタン -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="loadSampleWorkspace()" class="bg-amber-300 hover:bg-amber-200 text-slate-900 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-2xs" title="入力例を自動セットして機能をお試しできます">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-700"></i>
+                    <span>サンプルで試す</span>
+                </button>
+                <button type="button" onclick="confirmResetWorkspace()" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5" title="入力中のメモや選択をすべて初期状態に戻します">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span class="hidden sm:inline">入力リセット</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- リセット確認モーダル（confirm()の代替） -->
+    <div id="reset-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border-2 border-cyan-100 max-w-sm w-full p-6 space-y-4 fade-in">
+            <div class="flex items-center gap-2 text-amber-600 font-extrabold text-sm">
+                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                <span>入力内容をリセットしますか？</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                現在入力中の壁打ちメモ・研究計画・自己採点・チェック項目をすべて初期状態に戻します。（※このアプリは個人データをサーバー等に保存しない単発利用ツールです）
+            </p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeResetModal()" class="text-xs font-bold text-slate-600 hover:bg-slate-100 px-4 py-2 rounded-xl border border-slate-300 transition">
+                    キャンセル
+                </button>
+                <button type="button" onclick="executeResetWorkspace()" class="pop-btn bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl transition">
+                    すべてクリアする
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 fade-in">
+
+        <!-- 1. 年間シラバス時期（フェーズ）リマインドバー（最上段・カレンダー自動連動） -->
+        <div class="rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-amber-100 via-yellow-50 to-orange-100 border-2 border-amber-400 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-amber-300/80">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="phase-badge" class="text-xs font-extrabold bg-rose-600 text-white px-3 py-1 rounded-full shadow-2xs">時期判定中...</span>
+                    <h2 id="phase-title" class="text-sm sm:text-base font-extrabold text-amber-950">現在のシラバス時期を読み込んでいます</h2>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <label for="phase-selector" class="text-[11px] font-extrabold text-amber-900">時期切替：</label>
+                    <select id="phase-selector" onchange="changePhase(this.value)" class="rounded-xl border-2 border-amber-400 bg-white px-3 py-1.5 text-xs font-extrabold text-amber-950 focus:border-rose-500 focus:outline-none shadow-2xs">
+                        <option value="1">Phase 1（4月〜6月）課題設定・研究計画</option>
+                        <option value="2">Phase 2（7月〜9月）調査・実験・中間報告①</option>
+                        <option value="3">Phase 3（10月〜12月）分析深化・中間報告②</option>
+                        <option value="4">Phase 4（1月〜2月）校内報告会・最終成果物提出</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div id="phase-milestone" class="font-extrabold text-rose-900 bg-rose-100 border border-rose-300 px-3 py-1.5 rounded-xl shrink-0">
+                    <i class="fa-solid fa-flag-checkered mr-1 text-rose-600"></i>重要マイルストーン確認中...
+                </div>
+                <p id="phase-advice" class="text-amber-950 font-bold leading-relaxed">
+                    カレンダーの日付に合わせて現在の推奨アクションを表示します。
+                </p>
+            </div>
+        </div>
+
+        <!-- 2. 単発利用クイック設定バー（ログイン・名前入力不要／選ぶだけで下のナビが連動） -->
+        <div class="pop-card p-4 sm:p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-extrabold bg-cyan-100 text-cyan-800 px-2.5 py-0.5 rounded-full">⚡ ログイン不要・その場で使える探究ツール</span>
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">あなたの「研究タイプ」と「目標成果物」を選択してください</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">選択内容に合わせて、下の計画項目・評価基準・成果物ガイドが自動で切り替わります。</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
+                    <!-- 研究タイプ選択 -->
+                    <div class="bg-cyan-50/70 border border-cyan-200 rounded-2xl px-3.5 py-2">
+                        <label for="quick-research-type" class="block text-[10px] font-extrabold text-cyan-800 mb-1">
+                            <i class="fa-solid fa-flask mr-1"></i>① 研究タイプ（進め方の型）
+                        </label>
+                        <select id="quick-research-type" onchange="onQuickConfigChange()" class="w-full rounded-xl border border-cyan-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 focus:border-cyan-600 focus:outline-none">
+                            <option value="hypothesis">仮説検証型（問い→仮説→実験・調査）</option>
+                            <option value="produce">プロデュース型（ニーズ調査→企画・試作）</option>
+                            <option value="review">レビュー型（先行研究比較→ギャップ発見）</option>
+                        </select>
+                        <p id="quick-type-hint" class="text-[10px] text-cyan-900/80 mt-1.5 leading-snug font-medium">
+                            💡 <strong>仮説検証型：</strong>「なぜ〜なのか？」の問いに対し、予想（仮説）を立てて実験やアンケートで確かめる進め方です。
+                        </p>
+                    </div>
+
+                    <!-- 最終成果物選択 -->
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl px-3.5 py-2">
+                        <label for="quick-deliverable" class="block text-[10px] font-extrabold text-emerald-800 mb-1">
+                            <i class="fa-solid fa-file-lines mr-1"></i>② 目標とする最終成果物（2月提出）
+                        </label>
+                        <select id="quick-deliverable" onchange="onQuickConfigChange()" class="w-full rounded-xl border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 focus:border-emerald-600 focus:outline-none">
+                            <option value="summary">課題研究のまとめ（個人1枚・難易度:低）</option>
+                            <option value="poster" selected>ポスター（班で1枚・難易度:中）</option>
+                            <option value="report">論文レポート（班で1本・難易度:高）</option>
+                        </select>
+                        <p id="quick-deliv-hint" class="text-[10px] text-emerald-900/80 mt-1.5 leading-snug font-medium">
+                            💡 <strong>ポスター：</strong>グループで1枚作成します。文章と図表（グラフ・写真）を1：1にするのがコツです。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. メイン機能：4タブ式「探究おたすけナビゲーター」 -->
+        <div class="pop-card overflow-hidden">
+            <!-- タブヘッダー（現在選択中のタブを太枠＆影で強調） -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 border-b-2 border-cyan-100 bg-cyan-50/70 p-2 gap-2">
+                <button onclick="switchStudentTab('helper')" id="stab-helper" class="stab-btn py-2.5 px-2.5 rounded-2xl text-xs font-extrabold text-cyan-950 bg-white border-2 border-cyan-500 shadow-md ring-2 ring-cyan-500/20 flex flex-col sm:flex-row items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-robot text-teal-600"></i>
+                    <span>①AI壁打ちおたすけ</span>
+                </button>
+                <button onclick="switchStudentTab('plan')" id="stab-plan" class="stab-btn py-2.5 px-2.5 rounded-2xl text-xs font-bold text-slate-500 bg-white/50 border-2 border-transparent hover:border-cyan-200 hover:text-cyan-800 hover:bg-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-pen-ruler text-sky-500"></i>
+                    <span>②研究計画＆診断</span>
+                </button>
+                <button onclick="switchStudentTab('rubric')" id="stab-rubric" class="stab-btn py-2.5 px-2.5 rounded-2xl text-xs font-bold text-slate-500 bg-white/50 border-2 border-transparent hover:border-cyan-200 hover:text-cyan-800 hover:bg-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-list-check text-emerald-500"></i>
+                    <span>③評価軸チェック</span>
+                </button>
+                <button onclick="switchStudentTab('deliverable')" id="stab-deliverable" class="stab-btn py-2.5 px-2.5 rounded-2xl text-xs font-bold text-slate-500 bg-white/50 border-2 border-transparent hover:border-cyan-200 hover:text-cyan-800 hover:bg-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-lines text-amber-500"></i>
+                    <span>④成果物ナビ＆添削</span>
+                </button>
+            </div>
+
+            <!-- タブ①：研究おたすけAI壁打ちナビ（8シーン対応） -->
+            <div id="scontent-helper" class="p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h4 class="text-sm sm:text-base font-extrabold text-slate-900">今困っているシーンを選んで、AIと壁打ちしよう</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">答えをそのまま書かせるのではなく、考えを深める切り口や質問を引き出します。</p>
+                    </div>
+                    <button type="button" onclick="fillHelperSceneSample()" class="text-[11px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-nib text-amber-700"></i>
+                        <span>このシーンの記入例を入れる</span>
+                    </button>
+                </div>
+
+                <!-- 初見向け用語ミニガイド -->
+                <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-3 text-[11px] text-sky-950 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div><strong class="text-sky-700">📖 問い(RQ)とは：</strong>リサーチクエスチョンの略。「〜はなぜ〜か？」と調べたり実験したりして確かめる疑問文のことです。</div>
+                    <div><strong class="text-sky-700">📖 対照実験とは：</strong>条件を変えたグループと、何も変えない基準グループ（比較対象）を並べて違いを比べる実験方法です。</div>
+                    <div><strong class="text-sky-700">📖 探究公害とは：</strong>下調べなしで企業や自治体にアポを取り、「教えてください」と丸投げして相手の手間を奪ってしまうことです。</div>
+                </div>
+
+                <!-- 8つの壁打ちシーン選択カード -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <button type="button" onclick="selectHelperScene('theme')" id="hscene-theme" class="hscene-btn p-3 rounded-2xl border-2 border-cyan-500 bg-cyan-50/80 text-left transition shadow-2xs">
+                        <div class="text-xs font-extrabold text-cyan-950 flex items-center gap-1.5">
+                            <i class="fa-solid fa-seedling text-emerald-500"></i>
+                            <span>1. テーマ・問いの壁打ち</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">興味はあるが「問い(RQ)」に絞り込めない</p>
+                    </button>
+                    <button type="button" onclick="selectHelperScene('survey')" id="hscene-survey" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
+                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-square-poll-vertical text-cyan-600"></i>
+                            <span>2. アンケート項目作成</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">仮説を確かめる質問設計・誘導尋問の防止</p>
+                    </button>
+                    <button type="button" onclick="selectHelperScene('hearing')" id="hscene-hearing" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
+                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-microphone-lines text-amber-500"></i>
+                            <span>3. ヒアリング質問設計</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">専門家や地域の方に「現場の本音」を聞く準備</p>
+                    </button>
+                    <button type="button" onclick="selectHelperScene('appointment')" id="hscene-appointment" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
+                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-envelope-open-text text-rose-500"></i>
+                            <span>4. アポ取り・連絡マナー</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">探究公害を防ぎ、失礼なく協力依頼する準備</p>
+                    </button>
+                    <button type="button" onclick="selectHelperScene('experiment')" id="hscene-experiment" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
+                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-flask-vial text-sky-600"></i>
+                            <span>5. 実験計画・対照実験</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">【理系向け】条件統制・比較対象・N数の設計</p>
+                    </button>
+                    <button type="button" onclick="selectHelperScene('prototype')" id="hscene-prototype" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
+                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-cubes text-orange-500"></i>
+                            <span>6. 試作品企画・効果測定</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">【プロデュース型】独りよがり防止・評価指標設計</p>
+                    </button>
+                    <button type="button" onclick="selectHelperScene('literature')" id="hscene-literature" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
+                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-book-bookmark text-teal-600"></i>
+                            <span>7. 文献比較・ギャップ発見</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">【レビュー型】調べ学習脱却・未解明点の特定</p>
+                    </button>
+                    <button type="button" onclick="selectHelperScene('analysis')" id="hscene-analysis" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
+                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-line text-emerald-600"></i>
+                            <span>8. データ分析・考察深掘り</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">グラフ選びと「結果」から「考察」への変換</p>
+                    </button>
+                </div>
+
+                <!-- 選択したシーンに応じた対話型ナビゲーション領域 -->
+                <div id="helper-interactive-body" class="bg-gradient-to-b from-slate-50 to-cyan-50/40 rounded-2xl border-2 border-cyan-100 p-4 sm:p-5 space-y-4">
+                    <!-- JSで動的に描画 -->
+                </div>
+            </div>
+
+            <!-- タブ②：研究計画＆マジックワード診断 -->
+            <div id="scontent-plan" class="p-5 sm:p-6 space-y-5 hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div>
+                        <span id="plan-type-label" class="text-xs font-extrabold bg-cyan-100 text-cyan-800 px-2.5 py-0.5 rounded-full">仮説検証型</span>
+                        <h3 class="text-base font-extrabold text-slate-900 mt-1">研究計画セルフ診断＆マジックワードチェック</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">計画を書き出してAIから「良い点・改善点」の助言を受けたり、整形テキストをコピーできます。</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="fillPlanSample()" class="text-[11px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl transition flex items-center gap-1">
+                            <i class="fa-solid fa-pen-nib text-amber-700"></i>記入例を入れる
+                        </button>
+                        <button type="button" id="btn-ai-plan-review" onclick="reviewResearchPlanWithAI()" class="pop-btn bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>AIに良い点・改善点を聞く
+                        </button>
+                        <button type="button" onclick="copyPlanToClipboard()" class="pop-btn bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i>計画メモをコピー
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 初見向け用語ミニガイド -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-700 flex flex-col sm:flex-row gap-2 sm:gap-4">
+                    <div><strong class="text-cyan-800">💡 先行研究とは：</strong>すでに他の研究者や自治体が発表した論文・白書・調査データのこと。最低2本読んで「まだ分かっていない点」を探します。</div>
+                    <div><strong class="text-amber-800">⚠️ マジックワードとは：</strong>「活性化」「SDGs」「意識向上」など、人によって意味が曖昧で測定できない言葉のこと。具体的な行動や数値に言い換えます。</div>
+                </div>
+
+                <!-- AIからの研究計画フィードバック表示ボックス -->
+                <div id="plan-ai-review-box" class="hidden bg-gradient-to-br from-cyan-50 via-teal-50 to-emerald-50 border-2 border-cyan-200 rounded-2xl p-4 space-y-2 shadow-2xs">
+                    <div class="flex items-center justify-between border-b border-cyan-200/70 pb-1.5">
+                        <span class="text-xs font-extrabold text-cyan-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-robot text-teal-600"></i>
+                            AIメンターによる研究計画診断（良い点・改善点）
+                        </span>
+                        <button type="button" onclick="document.getElementById('plan-ai-review-box').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div id="plan-ai-review-text" class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed font-medium pt-1"></div>
+                </div>
+
+                <!-- マジックワード自動検知アラート -->
+                <div id="magic-word-alert" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-start gap-2.5">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+                        <div class="text-xs text-amber-900">
+                            <span class="font-bold">抽象的な言葉（マジックワード）が検出されました：</span>
+                            <span id="detected-magic-words" class="font-extrabold underline"></span>
+                            <p class="mt-1 text-amber-800">ハンドブックP.3より：「顔のみえない相手の行動は変えられません」。下の選択肢から具体化の切り口を選んで書き換えてみましょう。</p>
+                        </div>
+                    </div>
+                    <div class="pt-1 border-t border-amber-200/80">
+                        <span class="text-[11px] font-bold text-amber-900 block mb-1.5">具体化ナビ：誰の・どんな行動を変えたいですか？</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="selectMagicGuide('校内の同級生・後輩')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">校内の同級生・後輩</button>
+                            <button type="button" onclick="selectMagicGuide('地域の小中学生')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">地域の小中学生</button>
+                            <button type="button" onclick="selectMagicGuide('地元商店街・施設利用者')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">地元商店街・施設利用者</button>
+                            <button type="button" onclick="selectMagicGuide('特定の自然環境・生物種')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">特定の自然環境・生物種</button>
+                        </div>
+                        <div id="mw-guide-result" class="hidden mt-2 text-xs bg-white/90 p-2.5 rounded-lg text-slate-700 border border-amber-200"></div>
+                    </div>
+                </div>
+
+                <!-- 研究計画入力フィールド（研究タイプに応じてラベルが自動変化） -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">研究テーマ（仮タイトル）</label>
+                        <input type="text" id="plan-title" oninput="checkMagicWords()" placeholder="例：〇〇地区における高校生向け△△の有効性" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label id="lbl-plan-f1" class="block text-xs font-bold text-slate-700 mb-1">① リサーチクエスチョン（明らかにしたい問い）</label>
+                        <textarea id="plan-f1" rows="2" oninput="checkMagicWords()" placeholder="「〜はなぜ〜なのか？」「〜すると〜はどう変わるか？」と「？」で終わる形で記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label id="lbl-plan-f2" class="block text-xs font-bold text-slate-700 mb-1">② 先行研究・現状調査でわかったこと</label>
+                        <textarea id="plan-f2" rows="2" oninput="checkMagicWords()" placeholder="すでに分かっていることと、まだ分かっていないこと（ギャップ）を記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label id="lbl-plan-f3" class="block text-xs font-bold text-slate-700 mb-1">③ 仮説とその根拠（予想される答え）</label>
+                        <textarea id="plan-f3" rows="2" oninput="checkMagicWords()" placeholder="先行研究や事前調査を根拠に、予想される答えを記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label id="lbl-plan-f4" class="block text-xs font-bold text-slate-700 mb-1">④ 検証方法・アクション計画（誰に・いつ・どこで・どうやって）</label>
+                        <textarea id="plan-f4" rows="2" oninput="checkMagicWords()" placeholder="第三者が同じ実験・調査を再現できるように具体的に記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- タブ③：1月校内報告会 評価軸セルフ診断（30点満点） -->
+            <div id="scontent-rubric" class="p-5 sm:p-6 space-y-5 hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div>
+                        <span class="text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">ハンドブックP.6準拠</span>
+                        <h3 class="text-base font-extrabold text-slate-900 mt-1">校内課題研究報告会 評価軸セルフ診断</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">0（不可）・1（可）・2（良）・3（優）で自己採点すると、優先改善ポイントが自動抽出されます。</p>
+                    </div>
+                    <div class="bg-cyan-50 border-2 border-cyan-200 px-3.5 py-2 rounded-2xl text-right shrink-0">
+                        <div class="text-[10px] font-bold text-cyan-700">現在の自己採点合計</div>
+                        <div class="text-lg font-extrabold text-cyan-950"><span id="rubric-total-score">0</span><span class="text-xs font-bold text-slate-500 ml-0.5">/ 30点</span></div>
+                    </div>
+                </div>
+
+                <!-- 優先改善アドバイス表示ボックス -->
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-1.5">
+                    <div class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bullseye text-amber-600"></i>
+                        <span>次に修正すべき最優先ポイント（自動抽出）</span>
+                    </div>
+                    <div id="rubric-advice-text" class="text-xs text-slate-700 leading-relaxed font-medium">
+                        各項目を採点すると、点数が低い基準に対する具体的な改善アクションが表示されます。
+                    </div>
+                </div>
+
+                <!-- 評価項目リスト（JSで描画） -->
+                <div id="rubric-items-container" class="space-y-2.5"></div>
+            </div>
+
+            <!-- タブ④：最終成果物作成ナビ（まとめ / ポスター / レポート ＋ 添付AIチェック） -->
+            <div id="scontent-deliverable" class="p-5 sm:p-6 space-y-5 hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div>
+                        <span id="deliv-nav-badge" class="text-xs font-extrabold bg-cyan-100 text-cyan-800 px-2.5 py-0.5 rounded-full">選択中：ポスター</span>
+                        <h3 id="deliv-nav-title" class="text-base font-extrabold text-slate-900 mt-1">成果物作成ガイド＆AI資料添削</h3>
+                    </div>
+                    <span class="text-xs font-bold text-slate-500">提出〆切：2月16日</span>
+                </div>
+
+                <!-- 成果物ファイル添付（JPEG/PNG/PDF）によるAIフィードバック機能 -->
+                <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] font-extrabold bg-emerald-200/80 text-emerald-950 px-2.5 py-0.5 rounded-full">📎 単発資料チェック機能</span>
+                            <h4 class="text-sm font-extrabold text-slate-900 mt-1">作成した成果物（画像・PDF）のAI仕上がり診断</h4>
+                            <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                                ポスターやスライド、まとめシートを<strong>JPEG / PNG画像</strong>または<strong>PDF形式</strong>で添付すると、構成・図表バランス・論理の伝わりやすさについて「良い点・改善点」を返します。（※PowerPointの場合は「名前を付けて保存」からPDFまたはJPEGに書き出して添付してください）
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <label class="flex-grow cursor-pointer bg-white hover:bg-emerald-50/60 border-2 border-dashed border-emerald-300 rounded-xl px-4 py-3 text-center transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-arrow-up text-emerald-600 text-base"></i>
+                            <span id="deliv-file-label" class="text-xs font-bold text-slate-700 truncate">画像 (JPEG/PNG) または PDF を選択</span>
+                            <input type="file" id="deliv-file-input" accept="image/jpeg,image/png,image/webp,application/pdf" onchange="handleDeliverableFileSelect(event)" class="hidden">
+                        </label>
+                        <button type="button" id="btn-ai-deliv-check" onclick="analyzeDeliverableFileWithAI()" class="pop-btn bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs font-extrabold px-4 py-3 rounded-xl transition flex items-center justify-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>添付資料をチェック</span>
+                        </button>
+                    </div>
+
+                    <!-- 添付プレビュー＆AI診断結果表示エリア -->
+                    <div id="deliv-preview-wrap" class="hidden pt-1">
+                        <img id="deliv-image-preview" class="max-h-48 rounded-xl border border-emerald-200 mx-auto object-contain hidden" alt="添付資料プレビュー">
+                        <div id="deliv-pdf-badge" class="hidden bg-white border border-emerald-200 rounded-xl p-2.5 text-xs font-bold text-rose-700 flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf text-lg"></i>
+                            <span id="deliv-pdf-name">document.pdf</span>
+                        </div>
+                    </div>
+
+                    <div id="deliv-ai-feedback-box" class="hidden bg-white border border-emerald-200 rounded-xl p-4 space-y-2 shadow-2xs">
+                        <div class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5 border-b border-emerald-100 pb-1.5">
+                            <i class="fa-solid fa-robot text-teal-600"></i>
+                            <span>AIメンターからの成果物フィードバック（良い点・改善点）</span>
+                        </div>
+                        <div id="deliv-ai-feedback-text" class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed font-medium pt-1"></div>
+                    </div>
+                </div>
+
+                <div id="deliv-nav-content" class="space-y-4"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- JavaScript ロジック（単発・ステートレス版）-->
+    <!-- ========================================== -->
+    <script>
+        // ------------------------------------------
+        // 1. マスターデータ
+        // ------------------------------------------
+        const RESEARCH_TYPES = {
+            hypothesis: {
+                label: "仮説検証型",
+                f1: "① リサーチクエスチョン（明らかにしたい問い）",
+                f2: "② 先行研究・現状調査でわかったこと",
+                f3: "③ 仮説とその根拠（予想される答え）",
+                f4: "④ 検証方法・実験・調査計画（誰に・いつ・どこで・どうやって）"
+            },
+            produce: {
+                label: "プロデュース型",
+                f1: "① 解決したいターゲットの課題・プロジェクトの目的",
+                f2: "② 市場・ニーズ調査および既存事例の分析結果",
+                f3: "③ 制作物・企画コンセプトと効果の仮説",
+                f4: "④ 試作（プロトタイプ）手順と効果検証の方法"
+            },
+            review: {
+                label: "レビュー型",
+                f1: "① レビューの焦点（比較・検証する学術的または社会的論点）",
+                f2: "② 収集した主要先行研究・統計データの整理",
+                f3: "③ 先行研究から浮かび上がった未解明点（研究ギャップ）",
+                f4: "④ 体系的比較の視点と今後の研究への提案方針"
+            }
+        };
+
+        const DELIVERABLES = {
+            summary: { label: "課題研究のまとめ", diff: "難易度:低" },
+            poster: { label: "ポスター", diff: "難易度:中" },
+            report: { label: "論文レポート", diff: "難易度:高" }
+        };
+
+        const MAGIC_WORDS = [
+            "平和", "活性化", "SDGs", "サステナブル", "意識向上", "魅力発信",
+            "地域貢献", "幸福", "改善", "よりよい", "みんな", "環境問題"
+        ];
+
+        const SYLLABUS_PHASES = {
+            "1": {
+                badge: "Phase 1（4月〜6月）",
+                title: "テーマ設定・先行研究調査・研究計画書の完成",
+                milestone: "重要マイルストーン：6月下旬 研究計画書の提出・ゼミ承認",
+                advice: "マジックワード（「活性化」「SDGs」など）を避け、「顔の見える誰の・どんな行動を変えたいか」を絞り込み、先行研究を2本以上読んで問い(RQ)を確定させましょう。"
+            },
+            "2": {
+                badge: "Phase 2（7月〜9月）",
+                title: "調査・実験・試作と中間報告①",
+                milestone: "重要マイルストーン：9月中旬 中間報告会①（研究計画と予備調査の発表）",
+                advice: "計画倒れを防ぐため、まずは小規模な予備調査やプロトタイプ試作を動かし、客観的データを集めましょう。外部連絡の前には必ず先生の確認を受けてください。"
+            },
+            "3": {
+                badge: "Phase 3（10月〜12月）",
+                title: "本調査・データ分析の深化と中間報告②",
+                milestone: "重要マイルストーン：12月中旬 中間報告会②（結果と考察の発表）",
+                advice: "集まった数値やアンケートの「結果（事実）」と「考察（なぜそうなったかの解釈）」を明確に分け、仮説が検証できたかを論理的に整理しましょう。"
+            },
+            "4": {
+                badge: "Phase 4（1月〜2月）",
+                title: "1月校内報告会・最終成果物（2月16日〆切）の作成",
+                milestone: "重要マイルストーン：1月 校内課題研究報告会 ／ 2月16日 最終成果物提出",
+                advice: "「③評価軸チェック」で30点満点の自己採点を行い、低い項目を優先修正しましょう。図表と文章の比率1:1や引用文献の記載漏れがないか最終確認してください。"
+            }
+        };
+
+        // ------------------------------------------
+        // 2. セッション状態管理（個人データ永続保存なし・単発利用向け）
+        // ------------------------------------------
+        let sessionState = {
+            researchType: "hypothesis",
+            deliverable: "poster",
+            rubricScores: Array(10).fill(0)
+        };
+
+        let currentHelperScene = 'theme';
+        let helperSelections = {};
+        let helperAiResponses = {};
+        let selectedDeliverableFile = null;
+
+        // 初期化処理（Google Sites等のiframe埋め込みでも確実に発火させる）
+        function bootPortalApp() {
+            if (window.__portalAppBooted) return;
+            window.__portalAppBooted = true;
+            initAutoSyllabusPhase();
+            onQuickConfigChange();
+            selectHelperScene('theme');
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootPortalApp);
+        } else {
+            bootPortalApp();
+        }
+        window.addEventListener('load', () => {
+            bootPortalApp();
+            initAutoSyllabusPhase();
+        });
+
+        // 現実のカレンダー（現在月）に応じた年間シラバス時期の自動設定
+        function initAutoSyllabusPhase() {
+            const now = new Date();
+            const month = now.getMonth() + 1;
+            let currentPhase = "1";
+            if (month >= 4 && month <= 6) {
+                currentPhase = "1";
+            } else if (month >= 7 && month <= 9) {
+                currentPhase = "2";
+            } else if (month >= 10 && month <= 12) {
+                currentPhase = "3";
+            } else {
+                currentPhase = "4";
+            }
+            const selector = document.getElementById('phase-selector');
+            if (selector) {
+                selector.value = currentPhase;
+            }
+            changePhase(currentPhase);
+        }
+
+        function changePhase(phaseNum) {
+            const p = SYLLABUS_PHASES[phaseNum];
+            if (!p) return;
+            document.getElementById('phase-badge').textContent = p.badge;
+            document.getElementById('phase-title').textContent = p.title;
+            document.getElementById('phase-milestone').innerHTML = `<i class="fa-solid fa-flag-checkered mr-1 text-rose-600"></i>${p.milestone}`;
+            document.getElementById('phase-advice').textContent = p.advice;
+        }
+
+        // トースト通知表示
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-800 text-white border-emerald-600',
+                warning: 'bg-amber-800 text-white border-amber-600',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+            toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 fade-in`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // クイック設定バー変更時のUI一括連動
+        function onQuickConfigChange() {
+            sessionState.researchType = document.getElementById('quick-research-type').value;
+            sessionState.deliverable = document.getElementById('quick-deliverable').value;
+
+            const rType = RESEARCH_TYPES[sessionState.researchType] || RESEARCH_TYPES.hypothesis;
+
+            // 研究タイプ＆成果物の補足ヒント更新
+            const typeHints = {
+                hypothesis: "💡 <strong>仮説検証型：</strong>「なぜ〜なのか？」の問いに対し、予想（仮説）を立てて実験やアンケートで確かめる進め方です。",
+                produce: "💡 <strong>プロデュース型：</strong>ターゲットの困りごとを調査し、解決するための企画・アプリ・教材などを試作して効果を測ります。",
+                review: "💡 <strong>レビュー型：</strong>複数の論文や公的統計データを比較整理し、まだ解明されていない課題（ギャップ）を特定します。"
+            };
+            const delivHints = {
+                summary: "💡 <strong>課題研究のまとめ：</strong>グループ研究でも個人で1枚作成します。大学入試の面接資料としても活用できます。",
+                poster: "💡 <strong>ポスター：</strong>グループで1枚作成します。文章と図表（グラフ・写真）を1：1にするのがコツです。",
+                report: "💡 <strong>論文レポート：</strong>グループで1本作成する本格的な学術論文形式です。優秀作は『研究成果集』に収録されます。"
+            };
+            const typeHintEl = document.getElementById('quick-type-hint');
+            const delivHintEl = document.getElementById('quick-deliv-hint');
+            if (typeHintEl) typeHintEl.innerHTML = typeHints[sessionState.researchType] || "";
+            if (delivHintEl) delivHintEl.innerHTML = delivHints[sessionState.deliverable] || "";
+
+            // タブ②（研究計画）のラベル更新
+            document.getElementById('plan-type-label').textContent = rType.label;
+            document.getElementById('lbl-plan-f1').textContent = rType.f1;
+            document.getElementById('lbl-plan-f2').textContent = rType.f2;
+            document.getElementById('lbl-plan-f3').textContent = rType.f3;
+            document.getElementById('lbl-plan-f4').textContent = rType.f4;
+
+            // タブ①（AIプロンプト）の研究タイプ反映
+            if (typeof refreshHelperPrompt === 'function') {
+                refreshHelperPrompt();
+            }
+
+            // タブ③（評価軸セルフ診断）再描画
+            renderRubricDiagnosis();
+
+            // タブ④（成果物ナビ）再描画
+            renderDeliverableNav();
+        }
+
+        // ------------------------------------------
+        // 2-B. タブ切替・リセット処理
+        // ------------------------------------------
+        function switchStudentTab(tabName) {
+            const tabs = ['helper', 'plan', 'rubric', 'deliverable'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`stab-${t}`);
+                const content = document.getElementById(`scontent-${t}`);
+                if (!btn || !content) return;
+                if (t === tabName) {
+                    btn.className = "stab-btn py-2.5 px-2.5 rounded-2xl text-xs font-extrabold text-cyan-950 bg-white border-2 border-cyan-500 shadow-md ring-2 ring-cyan-500/20 flex flex-col sm:flex-row items-center justify-center gap-1.5 transition";
+                    content.classList.remove('hidden');
+                } else {
+                    btn.className = "stab-btn py-2.5 px-2.5 rounded-2xl text-xs font-bold text-slate-500 bg-white/50 border-2 border-transparent hover:border-cyan-200 hover:text-cyan-800 hover:bg-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition";
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        function confirmResetWorkspace() {
+            const modal = document.getElementById('reset-confirm-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-confirm-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function executeResetWorkspace() {
+            // 選択状態とセッション状態初期化
+            sessionState.researchType = 'hypothesis';
+            sessionState.deliverable = 'poster';
+            sessionState.rubricScores = Array(10).fill(0);
+            document.getElementById('quick-research-type').value = 'hypothesis';
+            document.getElementById('quick-deliverable').value = 'poster';
+
+            // タブ①リセット
+            helperSelections = {};
+            helperAiResponses = {};
+            selectHelperScene('theme');
+
+            // タブ②リセット
+            ['plan-title', 'plan-f1', 'plan-f2', 'plan-f3', 'plan-f4'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            document.getElementById('magic-word-alert').classList.add('hidden');
+            document.getElementById('mw-guide-result').classList.add('hidden');
+            document.getElementById('plan-ai-review-box').classList.add('hidden');
+
+            // タブ④リセット
+            selectedDeliverableFile = null;
+            const fileInput = document.getElementById('deliv-file-input');
+            if (fileInput) fileInput.value = '';
+            document.getElementById('deliv-file-label').textContent = '画像 (JPEG/PNG) または PDF を選択';
+            document.getElementById('deliv-preview-wrap').classList.add('hidden');
+            document.getElementById('deliv-ai-feedback-box').classList.add('hidden');
+
+            onQuickConfigChange();
+            switchStudentTab('helper');
+            closeResetModal();
+            showToast("すべての入力内容を初期状態にリセットしました", "info");
+        }
+
+        // ------------------------------------------
+        // 3. タブ①：研究おたすけAI壁打ちナビ（8シーン対応）
+        // ------------------------------------------
+        const HELPER_SCENES = {
+            theme: {
+                title: "1. テーマ・リサーチクエスチョン（問い）の壁打ち",
+                step1Label: "いま一番近い状態を選んでください：",
+                options: [
+                    { id: "vague", label: "興味ある分野（例：観光・教育・音楽）はあるが広すぎる" },
+                    { id: "howto", label: "「〜するにはどうすればいいか？」と解決策から考えている" },
+                    { id: "fact", label: "ネットで調べればすぐ答えが出る疑問になっている" },
+                    { id: "other", label: "その他（上記に当てはまらない場合）" }
+                ],
+                input1Label: "今気になっているキーワードやモヤモヤしている疑問",
+                input1Placeholder: "例：地元の商店街に高校生が少ないこと、スマホ依存、食品ロスなど",
+                input2Label: "対象にしたい「顔の見える相手」（誰・どこ）",
+                input2Placeholder: "例：本校の2年生、〇〇小学校の児童、西大寺地区の飲食店など",
+                gateChecks: [
+                    "そのテーマに関する入門書・記事・統計を1つ以上読んで現状を調べた",
+                    "「なぜそうなるのか？」「何を変えるとどう変化するか？」の問いに変換できそう"
+                ],
+                buildPrompt: (opt, in1, in2, rTypeLabel) =>
+`私は高校2年生の課題研究（${rTypeLabel}）に取り組んでいます。
+まだ研究計画の初期段階なので、答えを直接教えるのではなく、私自身が考えを深められるように質問を投げかけたり、視点を広げる選択肢を提示したりして壁打ち相手になってください。
+
+【現在の悩み】${opt}
+【気になっているキーワード・疑問】${in1 || "（未入力）"}
+【対象にしたい相手・場所】${in2 || "（未入力）"}
+
+お願いしたいこと：
+1. このテーマを高校生が検証可能なリサーチクエスチョン（「〜はなぜ〜か？」「〜すると〜はどう変わるか？」）に絞り込むための切り口を3パターン提案してください。
+2. 私が次に調べるべき先行研究や統計データのキーワードを教えてください。`
+            },
+            survey: {
+                title: "2. アンケート項目作成の壁打ち",
+                step1Label: "アンケートを取る主な目的を選んでください：",
+                options: [
+                    { id: "needs", label: "ターゲットの困りごと・ニーズの実態を把握したい（事前調査）" },
+                    { id: "compare", label: "2つのグループ（例：学年別・習慣の有無）の差を比較したい" },
+                    { id: "effect", label: "企画や制作物を体験してもらった前後の変化を測りたい（効果検証）" },
+                    { id: "other", label: "その他（上記に当てはまらない場合）" }
+                ],
+                input1Label: "アンケートで一番明らかにしたいこと（仮説）",
+                input1Placeholder: "例：通学時間が長い生徒ほど朝食の欠食率が高いのではないか",
+                input2Label: "アンケート対象者と目標回答数",
+                input2Placeholder: "例：本校2年生 100名（Googleフォームで実施予定）",
+                gateChecks: [
+                    "質問数は10問以内（回答時間3分以内）に収める予定である",
+                    "誘導尋問（「〜だと思いませんか？」）にならない中立的な聞き方を意識している",
+                    "同じようなアンケートを他班がすでに校内で実施していないか先生に確認した"
+                ],
+                buildPrompt: (opt, in1, in2, rTypeLabel) =>
+`私は高校の課題研究（${rTypeLabel}）でアンケート調査を計画しています。
+回答者の負担を減らしつつ、仮説検証に使える質の高い質問票を作るために壁打ちをお願いします。
+
+【調査の目的】${opt}
+【明らかにしたい仮説・視点】${in1 || "（未入力）"}
+【対象者と目標回答数】${in2 || "（未入力）"}
+
+お願いしたいこと：
+1. 回答時間3分以内（8〜10問）に収めるための質問構成案と、選択肢の作り方（4件法・5件法など）のアドバイスをください。
+2. 高校生がやりがちな「誘導尋問」や「集計しにくい自由記述ばかりになるミス」を防ぐチェックポイントを教えてください。`
+            },
+            hearing: {
+                title: "3. ヒアリング（インタビュー）質問の壁打ち",
+                step1Label: "ヒアリング相手はどなたですか？",
+                options: [
+                    { id: "expert", label: "大学教員・専門家・行政担当者（専門的知見を聞きたい）" },
+                    { id: "shop", label: "企業・店舗・地域団体の方（現場の課題や取り組みを聞きたい）" },
+                    { id: "user", label: "当事者・利用者（小中学生・高齢者・生徒などのリアルな声）" },
+                    { id: "other", label: "その他（上記に当てはまらない場合）" }
+                ],
+                input1Label: "相手先のお名前・属性と、事前に調べて分かったこと",
+                input1Placeholder: "例：〇〇市観光協会の担当者様。HPで△△イベントを実施していることは調査済み。",
+                input2Label: "現場でしか聞けない「一番尋ねたい核心の質問」",
+                input2Placeholder: "例：イベント集客で一番苦労している点と、高校生に期待することは何か",
+                gateChecks: [
+                    "相手先のHPや公開資料を読み、調べればすぐ分かる基本情報は質問から除外した",
+                    "「なぜその人に聞く必要があるのか」を自分の言葉で説明できる",
+                    "メモ・録音の許可取りと、所要時間（15〜30分程度）の目安を決めている"
+                ],
+                buildPrompt: (opt, in1, in2, rTypeLabel) =>
+`私は高校の課題研究（${rTypeLabel}）で外部の方へのヒアリング調査を行います。
+失礼のないよう事前準備を徹底し、相手の本音や具体的なエピソードを引き出すための質問設計の壁打ちをお願いします。
+
+【ヒアリング対象】${opt}
+【相手先と事前調査済みの内容】${in1 || "（未入力）"}
+【一番尋ねたい核心の質問】${in2 || "（未入力）"}
+
+お願いしたいこと：
+1. 制限時間（20〜30分）で深い話を聞くための質問の順番（導入→核心→まとめ）をアドバイスしてください。
+2. 回答が「はい・いいえ」で終わらないようにするための深掘り質問（フォローアップ質問）の例を3つ提示してください。`
+            },
+            appointment: {
+                title: "4. アポ取り・外部連絡マナー壁打ち（探究公害防止）",
+                step1Label: "連絡手段と現在の準備状況を選んでください：",
+                options: [
+                    { id: "email", label: "メール・お問い合わせフォームで取材・調査依頼を送りたい" },
+                    { id: "phone", label: "電話でアポイントメントを取りたい（話す台本を作りたい）" },
+                    { id: "collab", label: "企画の協力やアンケート配布の設置をお願いしたい" },
+                    { id: "other", label: "その他（上記に当てはまらない場合）" }
+                ],
+                input1Label: "連絡先の団体・企業名と、依頼したい具体的な内容",
+                input1Placeholder: "例：〇〇市立図書館へ、館内掲示板へのアンケートQRコード掲示のお願い",
+                input2Label: "相手先にとってのメリットや、結果の還元方法",
+                input2Placeholder: "例：集計結果と高校生目線の改善提案レポートを2月に必ずお届けします",
+                gateChecks: [
+                    "「探究公害」にならないよう、まずは自分たちで文献・ネット調査をやり切った",
+                    "連絡文には必ず「学校名・学年・氏名・指導教員名・研究目的・所要時間・希望候補日」を入れる",
+                    "送信・架電する前に、必ずゼミ担当教員に文面や内容の最終確認を受ける"
+                ],
+                buildPrompt: (opt, in1, in2, rTypeLabel) =>
+`私は岡山学芸館高校の2年生で、課題研究（${rTypeLabel}）の一環として外部機関への連絡・アポ取りを準備しています。
+相手先に失礼がなく、かつ私たちの本気度と礼儀正しさが伝わる依頼文（または電話台本）を作成したいので、構成の壁打ちをお願いします。
+
+【連絡手段と目的】${opt}
+【相手先と依頼内容】${in1 || "（未入力）"}
+【相手先へのメリット・結果の還元方法】${in2 || "（未入力）"}
+
+お願いしたいこと：
+1. 件名・名乗り・研究趣旨・依頼内容・希望日程・結びを含む構成案を作成してください（送信前に必ず指導教員が確認します）。
+2. 電話やメールを送る際に気をつけるべきビジネスマナーやNG行動（忙しい時間帯を避ける等）を教えてください。`
+            },
+            experiment: {
+                title: "5. 実験計画・対照実験デザインの壁打ち（理系ゼミ向け）",
+                step1Label: "実験計画で一番悩んでいるポイントを選んでください：",
+                options: [
+                    { id: "control", label: "何と比べれば効果や差を証明できるか（対照実験・コントロール群）に迷っている" },
+                    { id: "variables", label: "変える条件（独立変数）と揃える条件（統制変数）の整理ができていない" },
+                    { id: "feasibility", label: "学校の実験器具・試薬・45分授業の枠内で再現できる手順か不安がある" },
+                    { id: "other", label: "その他（上記に当てはまらない場合）" }
+                ],
+                input1Label: "検証したい仮説と、変化させる条件・測定する数値",
+                input1Placeholder: "例：水温を20℃・25℃・30℃に変えたときの、水草の光合成速度（気泡数/分）を比較したい",
+                input2Label: "使用する予定の器具・材料・試行回数（N数）",
+                input2Placeholder: "例：ビーカー、LEDライト、温度計。各条件3回ずつ測定予定。",
+                gateChecks: [
+                    "一度に変化させる条件（独立変数）を1つだけに絞り、他の条件は同じに揃えている",
+                    "比較の基準となる「対照実験（何もしない群・標準条件）」を設定している",
+                    "安全管理（試薬の扱い・廃液処理・保護メガネ等）をゼミ担当教員に事前確認した"
+                ],
+                buildPrompt: (opt, in1, in2, rTypeLabel) =>
+`私は高校2年生の課題研究（${rTypeLabel}）で科学実験を計画しています。
+実験の妥当性と再現性を高めるため、答えを丸投げするのではなく、実験デザインの抜け漏れに気づけるような質問や改善の選択肢を提示して壁打ち相手になってください。
+
+【実験計画の悩み】${opt}
+【仮説と変数（変える条件・測る数値）】${in1 || "（未入力）"}
+【器具・材料・試行回数】${in2 || "（未入力）"}
+
+お願いしたいこと：
+1. この実験計画において「結果の解釈を狂わせる可能性のある外部要因（交絡因子）」を2〜3個指摘してください。
+2. 対照実験（コントロール群）の設定方法と、試行回数（N数）や測定間隔を決めるための考え方の選択肢を提案してください。`
+            },
+            prototype: {
+                title: "6. 試作品（プロトタイプ）企画＆効果測定の壁打ち（プロデュース型）",
+                step1Label: "企画・制作物のジャンルを選んでください：",
+                options: [
+                    { id: "digital", label: "アプリ・Webサイト・ゲーム・デジタルコンテンツ制作" },
+                    { id: "creative", label: "デザイン・ロゴ・音楽・映像・商品パッケージ企画" },
+                    { id: "event", label: "ワークショップ・教材・地域イベント・啓発キャンペーン企画" },
+                    { id: "other", label: "その他（上記に当てはまらない場合）" }
+                ],
+                input1Label: "制作物のアイデアと、解決したいターゲットの困りごと",
+                input1Placeholder: "例：外国人観光客向けの指差し会話＆マナー案内カードを制作し、商店街での注文不安を減らしたい",
+                input2Label: "誰に試してもらい、どうやって効果を測定する予定か",
+                input2Placeholder: "例：駅前の観光案内所で配布し、QRアンケートで安心度と利用回数を調査する",
+                gateChecks: [
+                    "「自分が作りたいもの」ではなく、事前調査で見つけたターゲットのニーズに基づいている",
+                    "試作品を作って終わりにせず、実際に使ってもらって前後比較や評価データを取る計画がある",
+                    "著作権・肖像権や、外部での配布・実施許可についてゼミ担当教員に確認した"
+                ],
+                buildPrompt: (opt, in1, in2, rTypeLabel) =>
+`私は高校の課題研究（${rTypeLabel}）で、世の中に新しい価値や企画を生み出すプロジェクトに取り組んでいます。
+ハンドブックにある「単なる趣味や自己満足で終わらせらず、社会的貢献と検証プロセスを示す」という基準を満たすため、壁打ちをお願いします。
+
+【制作物のジャンル】${opt}
+【企画内容とターゲットの課題】${in1 || "（未入力）"}
+【予定している効果検証の方法】${in2 || "（未入力）"}
+
+お願いしたいこと：
+1. この企画が「独りよがり」になっていないかチェックするための厳しい質問を2つ投げかけてください。
+2. 試作品（プロトタイプ）を体験してもらった後、その有効性を客観的データで証明するための評価指標（KPI）の選択肢を3つ提案してください。`
+            },
+            literature: {
+                title: "7. 先行研究の比較・論点整理（ギャップ発見）の壁打ち（レビュー型）",
+                step1Label: "文献調査で一番悩んでいることを選んでください：",
+                options: [
+                    { id: "summary", label: "集めた論文や資料をまとめただけの『調べ学習』から抜け出せない" },
+                    { id: "gap", label: "まだ研究されていない範囲（ギャップ）や独自の論点の立て方が分からない" },
+                    { id: "source", label: "公的統計や学術論文（CiNii / Google Scholar等）の探し方・読み方に迷っている" },
+                    { id: "other", label: "その他（上記に当てはまらない場合）" }
+                ],
+                input1Label: "現在調べているテーマと、集めた先行研究・事例の要点",
+                input1Placeholder: "例：日本の学校給食無償化について、自治体ごとの導入状況と財政負担に関する論文2本を読んだ",
+                input2Label: "比較したい切り口（地域・時代・立場など）",
+                input2Placeholder: "例：都市部と過疎地域の比較、または導入前後での子育て世帯の転入率の変化",
+                gateChecks: [
+                    "Wikipediaや個人ブログではなく、政府統計（e-Stat）・白書・学術論文を2本以上参照している",
+                    "それぞれの文献の「結論」だけでなく「どのようなデータ・手法で導かれたか」を読み取った",
+                    "出典情報（著者名・発行年・タイトル・URL等）を後から引用できるようメモしている"
+                ],
+                buildPrompt: (opt, in1, in2, rTypeLabel) =>
+`私は高校の課題研究（${rTypeLabel}）で、複数の先行研究や統計データを体系的に比較・検証するレビュー研究を行っています。
+単なるネット記事の要約で終わらせず、論理的な比較と「未解明のギャップの特定」につなげるための壁打ちをお願いします。
+
+【現在の悩み】${opt}
+【調査テーマと収集済みの文献要点】${in1 || "（未入力）"}
+【比較したい切り口】${in2 || "（未入力）"}
+
+お願いしたいこと：
+1. 集めた複数の文献や事例を整理するための「比較マトリクス（比較表）の縦軸・横軸の切り口」を3パターン提案してください。
+2. この分野で「まだ十分に議論されていない空白地帯（研究ギャップ）」や「次に検証すべき問い」を発見するための視点を教えてください。`
+            },
+            analysis: {
+                title: "8. データ分析・グラフ化＆考察深掘りの壁打ち（全ゼミ共通）",
+                step1Label: "手元にあるデータと現在の状態を選んでください：",
+                options: [
+                    { id: "graph", label: "数字やアンケート結果が集まったが、どのグラフにすれば伝わるか迷っている" },
+                    { id: "unexpected", label: "仮説とは逆の結果や、あまり差が出ない結果になってしまい考察に困っている" },
+                    { id: "discussion", label: "「結果」と「考察」の書き分けができず、数字の読み上げだけで終わってしまう" },
+                    { id: "other", label: "その他（上記に当てはまらない場合）" }
+                ],
+                input1Label: "得られたデータ・実験結果の事実（数字や傾向）",
+                input1Placeholder: "例：アンケート80件中、朝ごはんを毎日食べる生徒は52%、週3日以下は28%。成績との相関は弱かった。",
+                input2Label: "当初立てていた仮説と、結果を見たときの自分の疑問",
+                input2Placeholder: "例：朝食と集中力には強い関係があると予想していたが、スマホ睡眠時間の方が影響していそう",
+                gateChecks: [
+                    "「結果（客観的な数字・事実）」と「考察（なぜそうなったかの理由・解釈）」を分けて書いている",
+                    "サンプル数（N数）の偏りや測定誤差など、今回の調査の限界点にも目を向けている",
+                    "グラフには必ずタイトル・縦軸横軸の単位・出典（または調査時期・対象人数）を入れている"
+                ],
+                buildPrompt: (opt, in1, in2, rTypeLabel) =>
+`私は高校の課題研究（${rTypeLabel}）で、集まった調査・実験データの分析と考察をまとめています。
+答えの文章を代わりに書くのではなく、私自身がデータから深い考察を引き出せるように壁打ちをお願いします。
+
+【分析・考察の悩み】${opt}
+【得られたデータ・結果の事実】${in1 || "（未入力）"}
+【当初の仮説と結果への疑問】${in2 || "（未入力）"}
+
+お願いしたいこと：
+1. このデータの傾向を最も分かりやすく伝えるグラフの種類（棒グラフ・積み上げ帯グラフ・散布図・箱ひげ図など）の選択肢と選び方の基準を教えてください。
+2. この結果から「考察」を深めるために、次に注目すべきクロス集計の視点や、先行研究と照らし合わせるべき質問を3つ投げかけてください。`
+            }
+        };
+
+        function selectHelperScene(sceneKey) {
+            currentHelperScene = sceneKey;
+            const scenes = ['theme', 'survey', 'hearing', 'appointment', 'experiment', 'prototype', 'literature', 'analysis'];
+            scenes.forEach(k => {
+                const btn = document.getElementById(`hscene-${k}`);
+                if (!btn) return;
+                if (k === sceneKey) {
+                    btn.className = "hscene-btn p-3 rounded-2xl border-2 border-cyan-500 bg-cyan-50/80 text-left transition shadow-2xs";
+                } else {
+                    btn.className = "hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition";
+                }
+            });
+
+            const scene = HELPER_SCENES[sceneKey];
+            if (!helperSelections[sceneKey]) {
+                helperSelections[sceneKey] = { option: scene.options[0].label, in1: "", in2: "" };
+            }
+            const state = helperSelections[sceneKey];
+            const savedAiRes = helperAiResponses[sceneKey] || "";
+
+            const body = document.getElementById('helper-interactive-body');
+            if (!body) return;
+            body.innerHTML = `
+                <div class="flex items-center justify-between border-b-2 border-cyan-100 pb-2.5">
+                    <h4 class="text-sm font-extrabold text-cyan-950">${scene.title}</h4>
+                </div>
+
+                <!-- 選択肢ステップ -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-extrabold text-slate-700">${scene.step1Label}</label>
+                    <div class="space-y-1.5">
+                        ${scene.options.map((o) => `
+                            <label class="flex items-center gap-2.5 p-3 rounded-2xl border-2 bg-white cursor-pointer transition ${state.option === o.label ? 'border-cyan-500 bg-cyan-50/50' : 'border-slate-100 hover:border-cyan-200'}">
+                                <input type="radio" name="helper-opt" ${state.option === o.label ? 'checked' : ''} onchange="updateHelperOption('${o.label}')" class="text-cyan-600 focus:ring-cyan-500">
+                                <span class="text-xs font-bold text-slate-800">${o.label}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- 思考整理メモ入力 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">${scene.input1Label}</label>
+                        <textarea id="helper-in1" rows="2" oninput="updateHelperInputs()" placeholder="${scene.input1Placeholder}" class="w-full rounded-2xl border-slate-200 border-2 px-3 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none">${state.in1}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">${scene.input2Label}</label>
+                        <textarea id="helper-in2" rows="2" oninput="updateHelperInputs()" placeholder="${scene.input2Placeholder}" class="w-full rounded-2xl border-slate-200 border-2 px-3 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none">${state.in2}</textarea>
+                    </div>
+                </div>
+
+                <!-- 探究公害防止・事前チェック -->
+                <div class="space-y-2 pt-1">
+                    <div class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved text-rose-500"></i>
+                        <span>壁打ち前に確認すべきチェック項目</span>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${scene.gateChecks.map(chk => `
+                            <label class="flex items-start gap-2 p-2.5 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                                <input type="checkbox" class="mt-0.5 rounded text-cyan-600">
+                                <span class="text-[11px] font-medium text-slate-700 leading-snug">${chk}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- ブラウザ内AIメンター直接実行エリア -->
+                <div class="bg-gradient-to-br from-sky-600 via-cyan-600 to-emerald-600 text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold text-emerald-100 flex items-center gap-1.5">
+                                <i class="fa-solid fa-sparkles"></i>
+                                アプリ内 Gemini 壁打ちメンター
+                            </span>
+                            <p class="text-[11px] text-cyan-50 mt-0.5">答えを教えるのではなく、あなたの考えを深める問いかけと選択肢を返します。</p>
+                        </div>
+                        <button type="button" id="btn-run-inapp-ai" onclick="askInAppGeminiMentor()" class="pop-btn bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-extrabold px-4 py-2.5 rounded-2xl transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>この内容でAIに壁打ち相談する</span>
+                        </button>
+                    </div>
+
+                    <!-- AI応答表示領域 -->
+                    <div id="inapp-ai-response-box" class="${savedAiRes ? '' : 'hidden'} bg-white text-slate-800 rounded-xl p-4 text-xs leading-relaxed space-y-2 shadow-inner">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+                            <span class="font-extrabold text-cyan-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-robot text-emerald-500"></i>
+                                AIメンターからの問いかけ・視点提案
+                            </span>
+                            <button type="button" onclick="reflectionFromHelperToPlan()" class="text-[11px] font-extrabold bg-cyan-100 hover:bg-cyan-200 text-cyan-800 px-2.5 py-1 rounded-lg transition">
+                                計画タブへメモ転記 →
+                            </button>
+                        </div>
+                        <div id="inapp-ai-response-text" class="whitespace-pre-wrap text-slate-700 font-medium pt-1">${savedAiRes}</div>
+                    </div>
+
+                    <!-- フォールバック：プロンプト確認＆別タブGemini起動 -->
+                    <details class="pt-1">
+                        <summary class="text-[11px] font-bold text-cyan-100 cursor-pointer hover:text-white select-none">
+                            ▶ 学校のGoogleアカウントで別タブのGeminiを使う場合（プロンプト表示・コピー）
+                        </summary>
+                        <div class="mt-2 space-y-2">
+                            <textarea id="helper-generated-prompt" rows="4" readonly class="w-full rounded-xl bg-black/25 border border-white/20 p-2.5 text-[11px] text-white font-mono leading-relaxed focus:outline-none"></textarea>
+                            <div class="flex flex-wrap justify-end gap-2">
+                                <button type="button" onclick="copyHelperPrompt()" class="text-[11px] font-bold bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl transition">
+                                    <i class="fa-regular fa-copy mr-1"></i>プロンプトをコピー
+                                </button>
+                                <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" onclick="copyHelperPrompt()" class="text-[11px] font-extrabold bg-white text-cyan-700 hover:bg-cyan-50 px-3 py-1.5 rounded-xl transition inline-flex items-center gap-1">
+                                    <span>コピーしてGeminiを開く</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            `;
+
+            refreshHelperPrompt();
+        }
+
+        function updateHelperOption(label) {
+            helperSelections[currentHelperScene].option = label;
+            refreshHelperPrompt();
+        }
+
+        function updateHelperInputs() {
+            const in1El = document.getElementById('helper-in1');
+            const in2El = document.getElementById('helper-in2');
+            if (in1El) helperSelections[currentHelperScene].in1 = in1El.value;
+            if (in2El) helperSelections[currentHelperScene].in2 = in2El.value;
+            refreshHelperPrompt();
+        }
+
+        function refreshHelperPrompt() {
+            const scene = HELPER_SCENES[currentHelperScene];
+            const state = helperSelections[currentHelperScene];
+            const rTypeLabel = RESEARCH_TYPES[sessionState.researchType]?.label || "課題研究";
+            const promptEl = document.getElementById('helper-generated-prompt');
+            if (promptEl && scene && state) {
+                promptEl.value = scene.buildPrompt(state.option, state.in1, state.in2, rTypeLabel);
+            }
+        }
+
+        async function askInAppGeminiMentor() {
+            const state = helperSelections[currentHelperScene];
+            if (!state || (!state.in1 && !state.in2)) {
+                showToast("相談したいキーワードや相手先を少しでも入力してから押してください", "warning");
+                return;
+            }
+
+            const btn = document.getElementById('btn-run-inapp-ai');
+            const resBox = document.getElementById('inapp-ai-response-box');
+            const resText = document.getElementById('inapp-ai-response-text');
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>AIメンターが思考中...</span>`;
+            resBox.classList.remove('hidden');
+            resText.innerHTML = `<span class="text-cyan-700 font-bold">あなたの入力内容を分析し、考えを深めるための問いかけを作成しています...</span>`;
+
+            const userPrompt = document.getElementById('helper-generated-prompt').value;
+            const systemInstruction = `あなたは岡山学芸館高校の課題研究（探究学習）をサポートする「AI壁打ちメンター」です。
+【絶対ルール】
+1. 生徒に「研究テーマの完成形」「アンケートの完成文」「アポ取りメールの完成文」などの答えをそのまま書かないでください（ハンドブックP.7の良識あるAI活用の徹底）。
+2. 生徒自身が考えて選べるように、「切り口の選択肢（A案・B案・C案）」と「次に考えるべき2〜3個の鋭い質問」を提示してください。
+3. 「平和」「活性化」「SDGs」などの抽象的な言葉（マジックワード）があれば、「顔の見える誰の・どんな行動を変えたいか？」と具体化を促してください。
+4. 高校生に親しみやすく、前向きで励ましのある丁寧なトーン（箇条書き活用・400〜600文字程度）で回答してください。`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            let success = false;
+            let delay = 1000;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) {
+                        helperAiResponses[currentHelperScene] = text;
+                        resText.textContent = text;
+                        success = true;
+                        showToast("AIメンターからの壁打ちコメントが届きました！", "success");
+                        break;
+                    }
+                } catch (e) {
+                    if (attempt < 2) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                    }
+                }
+            }
+
+            if (!success) {
+                resText.innerHTML = `<span class="text-rose-600 font-bold">現在このブラウザ環境からは直接API接続が制限されています。</span><br>すぐ下の「▶ 学校のGoogleアカウントで別タブのGeminiを使う場合」を開き、<strong>「コピーしてGeminiを開く」</strong>ボタンを押すと、学校のGoogleアカウントのGeminiでそのまま壁打ちが続けられます！`;
+                showToast("別タブのGemini起動ボタンをご利用ください", "warning");
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>もう一度AIに壁打ち相談する</span>`;
+        }
+
+        // 初見ユーザー向け：全体サンプル自動入力
+        function loadSampleWorkspace() {
+            document.getElementById('quick-research-type').value = 'produce';
+            document.getElementById('quick-deliverable').value = 'poster';
+            onQuickConfigChange();
+
+            // タブ①サンプル
+            selectHelperScene('theme');
+            fillHelperSceneSample(false);
+
+            // タブ②サンプル
+            fillPlanSample(false);
+
+            // タブ③サンプル自己採点
+            sessionState.rubricScores = [3, 2, 3, 2, 2, 1, 2, 2, 2, 2];
+            renderRubricDiagnosis();
+
+            showToast("サンプルデータを自動入力しました！各タブを切り替えて動作を試せます", "success");
+        }
+
+        // タブ①：現在のシーンに応じたサンプル記入例を自動入力
+        function fillHelperSceneSample(notify = true) {
+            const sceneSamples = {
+                theme: {
+                    in1: "地元の商店街に高校生が放課後ほとんど立ち寄らないこと。飲食店はあるのに素通りされている。",
+                    in2: "本校の2年生と、西大寺地区の商店街にある飲食店3店舗"
+                },
+                survey: {
+                    in1: "通学時間が45分以上の生徒ほど、朝食の欠食率が高く1限目の集中力が低いのではないか",
+                    in2: "本校2年生 100名（Googleフォーム・回答時間2分以内で実施予定）"
+                },
+                hearing: {
+                    in1: "〇〇市観光協会の担当者様。HPで週末イベントを実施していることは調査済みだが、若年層向け施策が不明。",
+                    in2: "高校生や大学生の集客で一番苦労している点と、高校生に協力してほしいことは何か"
+                },
+                appointment: {
+                    in1: "〇〇市立図書館へ、館内掲示板への読書アンケートQRコード掲示のお願い",
+                    in2: "集計結果と高校生目線のPOPデザイン案を2月に必ずお届けします"
+                },
+                experiment: {
+                    in1: "水温を20℃・25℃・30℃に変えたときの、オオカナダモの光合成速度（1分あたりの気泡数）を比較したい",
+                    in2: "ビーカー、LEDライト（距離15cm固定）、温度計。各温度条件で3回ずつ測定予定。"
+                },
+                prototype: {
+                    in1: "外国人観光客向けの指差し会話＆マナー案内カードを制作し、商店街の飲食店での注文不安を減らしたい",
+                    in2: "協力店舗5軒のレジ横に設置し、2週間の利用枚数と店舗スタッフへの聞き取りで効果を測定する"
+                },
+                literature: {
+                    in1: "日本の学校給食無償化について、自治体ごとの導入状況と財源確保に関する論文・総務省資料2本を読んだ",
+                    in2: "都市部と過疎地域の比較、および導入前後での子育て世帯の転入率の変化"
+                },
+                analysis: {
+                    in1: "アンケート80件中、朝食を毎日食べる生徒は52%、週3日以下は28%。テスト自己評価との相関は弱かった。",
+                    in2: "朝食と集中力には強い関係があると予想していたが、就寝前のスマホ時間の方が影響していそう"
+                }
+            };
+            const sample = sceneSamples[currentHelperScene] || sceneSamples.theme;
+            helperSelections[currentHelperScene].in1 = sample.in1;
+            helperSelections[currentHelperScene].in2 = sample.in2;
+            const in1El = document.getElementById('helper-in1');
+            const in2El = document.getElementById('helper-in2');
+            if (in1El) in1El.value = sample.in1;
+            if (in2El) in2El.value = sample.in2;
+            refreshHelperPrompt();
+            if (notify) {
+                showToast("このシーンの記入例を入力しました！「この内容でAIに壁打ち相談する」を押してみましょう", "success");
+            }
+        }
+
+        // タブ②：研究タイプに応じた計画サンプル記入例を自動入力
+        function fillPlanSample(notify = true) {
+            const type = sessionState.researchType;
+            const planSamples = {
+                hypothesis: {
+                    title: "高校生の通学時間と朝食摂取習慣が1限目の主観的集中度に与える影響",
+                    f1: "片道45分以上の遠距離通学者と30分未満の近距離通学者では、朝食の欠食率および1限目の集中度に有意な差があるか？",
+                    f2: "農林水産省の食育白書では若年層の朝食欠食率が約15%と報告されているが、通学時間とのクロス分析は校内で未実施。",
+                    f3: "片道45分以上群は朝の準備時間の不足から欠食率が2倍以上高く、1限目の眠気スコアも高くなる。",
+                    f4: "本校2年生100名にGoogleフォームで無記名アンケートを実施し、通学時間別（30分未満／30〜44分／45分以上）で比較集計する。"
+                },
+                produce: {
+                    title: "西大寺地区の商店街における高校生向け放課後立ち寄りマップの企画と効果検証",
+                    f1: "西大寺地区の高校生が放課後に地元商店街へ立ち寄らない原因は何か？また、高校生目線のデジタルマップ制作で立ち寄り行動は増えるか？",
+                    f2: "校内生徒120名への事前アンケートでは、78%が『どんな店があるか知らない』と回答。先行事例として他県の高校生企画マップ2事例を分析した。",
+                    f3: "ワンコインで買える放課後グルメに特化したマップをInstagramと連動させて配布すれば、利用率が20%向上する。",
+                    f4: "商店街の協力店舗5軒にヒアリングを行いマップを作成。配布前後1ヶ月間の高校生来店数を店舗アンケートで比較検証する。"
+                },
+                review: {
+                    title: "地方都市におけるLRT（次世代型路面電車）導入の経済波及効果の比較レビュー",
+                    f1: "富山市と宇都宮市のLRT導入事例の比較から、岡山市の公共交通政策に応用可能な条件は何か？",
+                    f2: "国土交通省の白書および両市の都市計画評価レポート計5本を収集・整理。開業1年目の乗降客数データを確認した。",
+                    f3: "沿線人口密度だけでなく、バス路線との結節点設計（フィーダー交通）が黒字化と中心市街地回遊の鍵になっている。",
+                    f4: "両市の開業前後における地価・乗降客数・中心市街地歩行者通行量データを比較表に整理し、岡山市への適用条件を提案する。"
+                }
+            };
+            const s = planSamples[type] || planSamples.hypothesis;
+            document.getElementById('plan-title').value = s.title;
+            document.getElementById('plan-f1').value = s.f1;
+            document.getElementById('plan-f2').value = s.f2;
+            document.getElementById('plan-f3').value = s.f3;
+            document.getElementById('plan-f4').value = s.f4;
+            checkMagicWords();
+            if (notify) {
+                showToast("研究計画の記入例を入力しました！「AIに良い点・改善点を聞く」も試せます", "success");
+            }
+        }
+
+        function copyHelperPrompt() {
+            const ta = document.getElementById('helper-generated-prompt');
+            if (!ta) return;
+            ta.select();
+            document.execCommand('copy');
+            showToast("相談用プロンプトをコピーしました！Gemini等に貼り付けて壁打ちしましょう", "success");
+        }
+
+        function reflectionFromHelperToPlan() {
+            const state = helperSelections[currentHelperScene];
+            if (!state || (!state.in1 && !state.in2)) {
+                showToast("転記するメモがまだ入力されていません", "warning");
+                return;
+            }
+            if (currentHelperScene === 'theme') {
+                const f1 = document.getElementById('plan-f1');
+                if (f1 && !f1.value) f1.value = `${state.in1}（対象：${state.in2}）`;
+            } else {
+                const f4 = document.getElementById('plan-f4');
+                if (f4) f4.value = (f4.value ? f4.value + "\n" : "") + `【調査メモ】${state.in1} / ${state.in2}`;
+            }
+            switchStudentTab('plan');
+            checkMagicWords();
+            showToast("壁打ちメモを「②研究計画＆診断」タブへ転記しました", "success");
+        }
+
+        // ------------------------------------------
+        // 4. タブ②：研究計画＆マジックワード診断
+        // ------------------------------------------
+        function checkMagicWords() {
+            const allText = [
+                document.getElementById('plan-title').value,
+                document.getElementById('plan-f1').value,
+                document.getElementById('plan-f2').value,
+                document.getElementById('plan-f3').value,
+                document.getElementById('plan-f4').value
+            ].join(" ");
+
+            const found = MAGIC_WORDS.filter(w => allText.includes(w));
+            const alertBox = document.getElementById('magic-word-alert');
+            if (found.length > 0) {
+                alertBox.classList.remove('hidden');
+                document.getElementById('detected-magic-words').textContent = found.map(w => `「${w}」`).join(" ");
+            } else {
+                alertBox.classList.add('hidden');
+            }
+        }
+
+        function selectMagicGuide(label) {
+            const resBox = document.getElementById('mw-guide-result');
+            resBox.classList.remove('hidden');
+            const advices = {
+                '校内の同級生・後輩': '【具体化のヒント】「校内の同級生・後輩」を対象にする場合、「何年生の・どんな場面での行動（例：昼休みのゴミ分別、通学時のスマホ利用など）」を数値やアンケートで測れる形に書き換えてみましょう！',
+                '地域の小中学生': '【具体化のヒント】「地域の小中学生」を対象にする場合、「〇〇小学校の5年生」のように対象校・学年を絞り、授業やワークショップの前後で何がどう変われば成功かを定義しましょう！',
+                '地元商店街・施設利用者': '【具体化のヒント】「地元商店街・施設」を対象にする場合、漠然とした「活性化」ではなく「平日の夕方に立ち寄る高校生を〇人増やす」「観光客の滞在時間を延ばす」など具体的な指標に置き換えましょう！',
+                '特定の自然環境・生物種': '【具体化のヒント】「自然環境」ではなく「〇〇川の下流域の水質（COD）」「千軒湾のアマモの発芽率」のように、観測場所と測定項目を1つに特定しましょう！'
+            };
+            resBox.textContent = advices[label] || '';
+        }
+
+        function copyPlanToClipboard() {
+            const rType = RESEARCH_TYPES[sessionState.researchType] || RESEARCH_TYPES.hypothesis;
+            const title = document.getElementById('plan-title').value.trim();
+            const f1 = document.getElementById('plan-f1').value.trim();
+            const f2 = document.getElementById('plan-f2').value.trim();
+            const f3 = document.getElementById('plan-f3').value.trim();
+            const f4 = document.getElementById('plan-f4').value.trim();
+
+            if (!title && !f1 && !f2 && !f3 && !f4) {
+                showToast("コピーする計画内容がまだ入力されていません", "warning");
+                return;
+            }
+
+            const text = [
+                `【課題研究Ⅱ 研究計画メモ（${rType.label}）】`,
+                `■ 研究テーマ：${title || '（未入力）'}`,
+                `■ ${rType.f1}：${f1 || '（未入力）'}`,
+                `■ ${rType.f2}：${f2 || '（未入力）'}`,
+                `■ ${rType.f3}：${f3 || '（未入力）'}`,
+                `■ ${rType.f4}：${f4 || '（未入力）'}`
+            ].join("\n");
+
+            const tempTa = document.createElement('textarea');
+            tempTa.value = text;
+            document.body.appendChild(tempTa);
+            tempTa.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTa);
+            showToast("研究計画メモをクリップボードにコピーしました！", "success");
+        }
+
+        async function reviewResearchPlanWithAI() {
+            const title = document.getElementById('plan-title').value.trim();
+            const f1 = document.getElementById('plan-f1').value.trim();
+            const f2 = document.getElementById('plan-f2').value.trim();
+            const f3 = document.getElementById('plan-f3').value.trim();
+            const f4 = document.getElementById('plan-f4').value.trim();
+
+            if (!title && !f1 && !f3 && !f4) {
+                showToast("まずはテーマやリサーチクエスチョンなどを少しでも入力してください", "warning");
+                return;
+            }
+
+            const btn = document.getElementById('btn-ai-plan-review');
+            const box = document.getElementById('plan-ai-review-box');
+            const textEl = document.getElementById('plan-ai-review-text');
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>診断中...`;
+            box.classList.remove('hidden');
+            textEl.innerHTML = `<span class="text-cyan-700 font-bold">研究計画の論理構成と検証可能性を分析しています...</span>`;
+
+            const rType = RESEARCH_TYPES[sessionState.researchType] || RESEARCH_TYPES.hypothesis;
+
+            const prompt = `あなたは高校の課題研究（探究学習）を指導するメンターです。生徒が作成した以下の研究計画（${rType.label}）を読み、生徒自身がブラッシュアップできるようにフィードバックしてください。
+※答えを代わりに書くのではなく、生徒が自分で修正できる視点を与えてください。
+
+【研究タイプ】${rType.label}
+【研究テーマ】${title || "（未入力）"}
+【${rType.f1}】${f1 || "（未入力）"}
+【${rType.f2}】${f2 || "（未入力）"}
+【${rType.f3}】${f3 || "（未入力）"}
+【${rType.f4}】${f4 || "（未入力）"}
+
+以下の3つの見出しで簡潔に（合計450文字程度で）回答してください：
+1. 【評価できる良い点】（具体的に優れている視点や着眼点）
+2. 【論理・計画の改善ポイント】（問いと仮説のつながり、比較対象や検証方法の具体性、マジックワードの有無など）
+3. 【計画をさらに深めるための質問】（生徒に考えてほしい問いを1〜2個）`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            let success = false;
+            let delay = 1000;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) {
+                        textEl.textContent = text.trim();
+                        success = true;
+                        showToast("AIによる研究計画の診断が完了しました！", "success");
+                        break;
+                    }
+                } catch (e) {
+                    if (attempt < 2) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                    }
+                }
+            }
+
+            if (!success) {
+                const hasMagic = MAGIC_WORDS.some(w => `${title} ${f1} ${f3}`.includes(w));
+                let fallback = `1. 【評価できる良い点】\n${title ? `「${title}」というテーマ設定ができており、自分の言葉で言語化しようとしている点が素晴らしいです。` : "まずは自分の関心領域を書き出せたことが第一歩です。"}\n\n`;
+                fallback += `2. 【論理・計画の改善ポイント】\n`;
+                if (!f1.includes("？") && !f1.includes("?")) {
+                    fallback += `・リサーチクエスチョンの末尾を「〜はなぜ〜か？」「〜すると〜はどう変わるか？」と疑問形（？）にすると焦点が明確になります。\n`;
+                }
+                if (hasMagic) {
+                    fallback += `・抽象的な言葉（マジックワード）が含まれているため、「誰の・どこでの・どんな数値や行動」を測るのか1つに絞りましょう。\n`;
+                }
+                if (!f4) {
+                    fallback += `・「④検証・調査方法」が未入力です。第三者が同じ手順で再現できるよう、対象人数・期間・比較条件を書き足しましょう。\n`;
+                } else {
+                    fallback += `・検証方法について、「何と比較すれば仮説が正しいと言えるか（比較対象・基準）」を明記するとさらに説得力が増します。\n`;
+                }
+                fallback += `\n3. 【計画をさらに深めるための質問】\n・この調査・実験を行った結果、「予想と逆のデータ」が出たとしたら、どんな理由が考えられますか？`;
+
+                textEl.textContent = fallback;
+                showToast("入力内容に基づく自動診断を表示しました", "info");
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i>AIに良い点・改善点を聞く`;
+        }
+
+        // ------------------------------------------
+        // 5. タブ③：1月校内報告会 評価軸セルフ診断（30点満点）
+        // ------------------------------------------
+        function getRubricItemsByType(type) {
+            const commonTop = [
+                { cat: "【内容1】構成", text: "タイトルと研究内容が一致している", tip: "発表の結論や対象がタイトルから一目で伝わるように修正しましょう。" },
+                { cat: "【内容1】構成", text: "話の構成が論理的で矛盾がない", tip: "「背景→問い→方法→結果→考察」の順で因果関係がつながっているか確認しましょう。" },
+                { cat: "【内容2】序論&方法", text: "先行研究・事例を紹介している", tip: "先行研究で『すでに分かっていること』と『まだ分かっていないこと』を明記しましょう。" },
+                { cat: "【内容2】序論&方法", text: "自身の研究について、研究の意義を説明している", tip: "この研究によって社会や学術分野にどんな良い変化があるか言語化しましょう。" }
+            ];
+
+            const typeSpecific = {
+                hypothesis: [
+                    { cat: "【内容3】結果&考察", text: "アクションや実験が実際に実施されている", tip: "計画倒れにならず、小規模でも検証データを取るアクションを実行しましょう。" },
+                    { cat: "【内容3】結果&考察", text: "アクション等の結果として客観的データが得られている", tip: "感想だけでなく、数値・グラフ・比較結果として示せるデータを整理しましょう。" },
+                    { cat: "【内容3】結果&考察", text: "結果の内容を踏まえた考察ができている", tip: "「なぜその結果になったのか？」を先行研究や条件と結びつけて考察しましょう。" },
+                    { cat: "【内容3】結果&考察", text: "社会的あるいは学術的な研究の意義があると認められる", tip: "得られた結論が身近な社会の行動変容や次の研究にどう活かせるか示しましょう。" }
+                ],
+                produce: [
+                    { cat: "【内容3】結果&考察", text: "仮説をもとに作成物を完成させている（独りよがりでない）", tip: "「自分が作りたいもの」ではなく、ターゲットの課題解決につながる形になっていますか？" },
+                    { cat: "【内容3】結果&考察", text: "アンケートやヒアリング等の市場調査を行っている", tip: "制作前後のニーズ調査や、実際に使ってもらった評価データを示しましょう。" },
+                    { cat: "【内容3】結果&考察", text: "市場調査の結果の内容を踏まえた考察ができている", tip: "調査結果を受けて企画をどう改善したか（プロセス）を論理的に説明しましょう。" },
+                    { cat: "【内容3】結果&考察", text: "社会的あるいは学術的な研究の意義があると認められる", tip: "単なる趣味の作品で終わらず、社会的貢献や波及効果があることを示しましょう。" }
+                ],
+                review: [
+                    { cat: "【内容3】結果&考察", text: "2つ以上の論文・文献の結果の要約ができている", tip: "単なるネット記事のまとめではなく、信頼性の高い論文・統計を複数比較しましょう。" },
+                    { cat: "【内容3】結果&考察", text: "まだ研究されていない範囲（ギャップ）を特定できている", tip: "先行研究の比較表を作り、未解明の領域（研究の空白地帯）を明確に示しましょう。" },
+                    { cat: "【内容3】結果&考察", text: "レビューの結果を踏まえた今後の研究提案が示されている", tip: "特定したギャップを埋めるために、次にどんな検証を行うべきか提案しましょう。" },
+                    { cat: "【内容3】結果&考察", text: "社会的あるいは学術的な研究の意義があると認められる", tip: "文献整理によって社会課題の解決策や新たな視点がどう開けるか述べましょう。" }
+                ]
+            };
+
+            const commonBottom = [
+                { cat: "【内容4】プレゼン技術", text: "原稿やスマホ等の手元資料を見ずに堂々と発表できる", tip: "スライド1枚あたりの話す要点を3行に絞り、聞き手の顔を見て話す練習をしましょう。" },
+                { cat: "【内容5】プレゼン資料", text: "図表の使用やレイアウトの工夫など視覚的理解を促している", tip: "文字を減らし、図・グラフ・写真を中心に1スライド1メッセージで構成しましょう。" }
+            ];
+
+            return [...commonTop, ...(typeSpecific[type] || typeSpecific.hypothesis), ...commonBottom];
+        }
+
+        function renderRubricDiagnosis() {
+            const items = getRubricItemsByType(sessionState.researchType);
+            const scores = sessionState.rubricScores;
+            const container = document.getElementById('rubric-items-container');
+
+            container.innerHTML = items.map((item, idx) => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded">${item.cat}</span>
+                        <div class="text-xs font-bold text-slate-800 mt-1">${item.text}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        ${[0, 1, 2, 3].map(pt => `
+                            <button type="button" onclick="setRubricScore(${idx}, ${pt})" class="w-8 h-8 rounded-lg text-xs font-bold border transition ${scores[idx] === pt ? 'bg-cyan-600 text-white border-cyan-600 shadow-xs' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
+                                ${pt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            updateRubricSummary(items, scores);
+        }
+
+        function setRubricScore(idx, pt) {
+            sessionState.rubricScores[idx] = pt;
+            renderRubricDiagnosis();
+        }
+
+        function updateRubricSummary(items, scores) {
+            const total = scores.reduce((a, b) => a + b, 0);
+            document.getElementById('rubric-total-score').textContent = total;
+
+            let minScore = Math.min(...scores);
+            const adviceText = document.getElementById('rubric-advice-text');
+            if (minScore === 3) {
+                adviceText.textContent = "素晴らしい！すべての評価基準で満点レベルに達しています。発表時間内に収まるかリハーサルを行いましょう。";
+            } else {
+                const weakItems = items.filter((_, i) => scores[i] === minScore).slice(0, 2);
+                adviceText.innerHTML = weakItems.map(w => `・<strong>${w.text}（現在${minScore}点）</strong>：${w.tip}`).join("<br>");
+            }
+        }
+
+        // ------------------------------------------
+        // 6. タブ④：最終成果物作成ナビ＆添付AI添削
+        // ------------------------------------------
+        function handleDeliverableFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const maxBytes = 8 * 1024 * 1024;
+            if (file.size > maxBytes) {
+                showToast("ファイルサイズが大きすぎます（8MB以下の画像またはPDFを選択してください）", "warning");
+                event.target.value = "";
+                return;
+            }
+
+            document.getElementById('deliv-file-label').textContent = file.name;
+            const previewWrap = document.getElementById('deliv-preview-wrap');
+            const imgPrev = document.getElementById('deliv-image-preview');
+            const pdfBadge = document.getElementById('deliv-pdf-badge');
+            const pdfName = document.getElementById('deliv-pdf-name');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                const base64Data = dataUrl.split(',')[1];
+                selectedDeliverableFile = {
+                    name: file.name,
+                    mimeType: file.type,
+                    base64: base64Data
+                };
+
+                previewWrap.classList.remove('hidden');
+                if (file.type.startsWith('image/')) {
+                    imgPrev.src = dataUrl;
+                    imgPrev.classList.remove('hidden');
+                    pdfBadge.classList.add('hidden');
+                } else {
+                    imgPrev.classList.add('hidden');
+                    pdfBadge.classList.remove('hidden');
+                    pdfName.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+                }
+                showToast("資料を読み込みました。「添付資料をチェック」を押してください", "success");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function analyzeDeliverableFileWithAI() {
+            if (!selectedDeliverableFile) {
+                showToast("先に画像（JPEG/PNG）またはPDFファイルを選択してください", "warning");
+                return;
+            }
+
+            const btn = document.getElementById('btn-ai-deliv-check');
+            const fbBox = document.getElementById('deliv-ai-feedback-box');
+            const fbText = document.getElementById('deliv-ai-feedback-text');
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>解析中...`;
+            fbBox.classList.remove('hidden');
+            fbText.innerHTML = `<span class="text-teal-700 font-bold">添付された資料（${selectedDeliverableFile.name}）の構成・視覚的わかりやすさ・論理展開をチェックしています...</span>`;
+
+            const dKey = sessionState.deliverable || 'poster';
+            const delivLabel = DELIVERABLES[dKey]?.label || "成果物";
+            const rTypeLabel = RESEARCH_TYPES[sessionState.researchType]?.label || "課題研究";
+
+            const prompt = `あなたは岡山学芸館高校の課題研究を指導するメンターです。生徒が作成した「${delivLabel}（研究タイプ：${rTypeLabel}）」の資料（画像またはPDF）を確認し、ハンドブックの評価基準（タイトルと内容の一致、先行研究と意義、結果と考察の分離、図表と文章のバランス1:1、引用文献・謝辞の記載）に基づいてフィードバックしてください。
+※生徒の文章をAIが書き直すのではなく、生徒自身が修正できるように助言してください。
+
+以下の3つの項目で分かりやすく（合計500文字程度で）回答してください：
+1. 【この資料の良い点】（レイアウト、図表の使い方、論理構成などで評価できる点）
+2. 【改善するとさらに良くなる点】（文字量、結果と考察の区別、根拠の示し方、引用元記載などの具体的な改善提案）
+3. 【提出・発表前の最終確認チェック】`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            { text: prompt },
+                            {
+                                inlineData: {
+                                    mimeType: selectedDeliverableFile.mimeType,
+                                    data: selectedDeliverableFile.base64
+                                }
+                            }
+                        ]
+                    }
+                ]
+            };
+
+            let success = false;
+            let delay = 1000;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) {
+                        fbText.textContent = text.trim();
+                        success = true;
+                        showToast("添付資料のAIチェックが完了しました！", "success");
+                        break;
+                    }
+                } catch (e) {
+                    if (attempt < 2) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                    }
+                }
+            }
+
+            if (!success) {
+                fbText.innerHTML = `<span class="text-rose-600 font-bold">現在このブラウザ環境からは直接ファイル解析APIへの接続が制限されています。</span><br>下の「${delivLabel} 作成ガイド＆チェックリスト」の各項目を1つずつ確認するか、学校のGoogleアカウントで開いたGeminiにこのファイルを直接ドラッグ＆ドロップしてチェックを依頼してください！`;
+                showToast("チェックリストと併せてご確認ください", "warning");
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>添付資料をチェック</span>`;
+        }
+
+        function renderDeliverableNav() {
+            const dKey = sessionState.deliverable || 'poster';
+            const deliv = DELIVERABLES[dKey];
+            document.getElementById('deliv-nav-badge').textContent = `選択中：${deliv.label}（${deliv.diff}）`;
+            document.getElementById('deliv-nav-title').textContent = `${deliv.label} 作成ガイド＆チェックリスト`;
+
+            const guides = {
+                summary: `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-900">
+                        <strong>【作成ルール】</strong>グループ研究であっても<strong>個人で1枚</strong>作成します。大学入試の面接で「高校時代に頑張ったこと」を問われた際の強力な資料になります。
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-800">必須の6項目チェックリスト（Wordテンプレート準拠）</div>
+                        ${[
+                            "① タイトル：どのような研究テーマに取り組んだかを一文で表しているか",
+                            "② 研究に取り組んだ理由：自身の興味・関心やきっかけが具体的に書かれているか",
+                            "③ 研究の意義：社会的あるいは学術的にどのような影響・貢献があるか明記したか",
+                            "④ 取り組んだ内容とその結果：調査・実験の手順と得られた結果が具体的に書かれているか",
+                            "⑤ 振り返りと今後の展望：課題研究を通じて今後学びたいことや発展性を記述したか",
+                            "⑥ 引用・参考文献：Wikipediaや個人ブログではなく、公的機関・論文・書籍を正しく記載したか"
+                        ].map(item => `
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" class="mt-0.5 rounded text-cyan-600">
+                                <span class="text-xs text-slate-700">${item}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `,
+                poster: `
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900">
+                        <strong>【作成ルール】</strong>グループ研究の場合は<strong>班で1枚</strong>作成します。年内入試の提出資料としても活用できます。
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-800">ポスター品質チェックリスト（ハンドブックP.16準拠）</div>
+                        ${[
+                            "サイズ設定：指定されたポスターサイズ（幅・高さ）にスライド設定を合わせたか",
+                            "文字と図表の比率：文章ばかりにならず『図表・写真：文章 ＝ 1：1』のバランスになっているか",
+                            "フォントサイズ目安：タイトル100pt / 見出し60pt / 地の文32pt前後で離れても読めるか",
+                            "研究方法の再現性：予備知識のない第三者が図を見て同じ調査・実験を再現できるか",
+                            "結果と考察の分離：『結果』には客観的事実のみを書き、『考察』で理由や今後の展望を述べているか",
+                            "引用文献・謝辞：参考にした文献や協力してくださった団体・個人への謝辞を記載したか"
+                        ].map(item => `
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" class="mt-0.5 rounded text-cyan-600">
+                                <span class="text-xs text-slate-700">${item}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `,
+                report: `
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-xs text-rose-900">
+                        <strong>【作成ルール】</strong>グループ研究の場合は<strong>班で1本</strong>作成します。ゼミ代表の優秀レポートは『研究成果集』という冊子に収録されます。
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-800">学術レポート構成チェックリスト（ハンドブックP.18〜19準拠）</div>
+                        ${[
+                            "要旨：序論・方法・結果・考察・結論の要点を簡潔につなぎ、全体像が分かるようにまとめたか",
+                            "序論：現状・RQ・先行研究・研究の意義・仮説とその根拠が論理的に並んでいるか",
+                            "研究内容・手法：対象者の属性や実験条件（温度・濃度等）を再現可能なレベルで記載したか",
+                            "結果の記述ルール：図表に通し番号とキャプションをつけ、本文はすべて『過去形』で書いているか",
+                            "考察と結論：結論には文中で述べていない新しい考えを書かず、RQへの答えを簡潔に示したか",
+                            "参考文献（バンクーバー方式）：本文中の参照順に[1][2]...と番号を振り、公的・学術文献のみ使用したか"
+                        ].map(item => `
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" class="mt-0.5 rounded text-cyan-600">
+                                <span class="text-xs text-slate-700">${item}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `
+            };
+
+            document.getElementById('deliv-nav-content').innerHTML = guides[dKey];
+        }
+    </script>
+</body>
+</html>
