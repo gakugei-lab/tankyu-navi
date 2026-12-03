@@ -190,83 +190,19 @@
             </div>
 
             <!-- タブ①：研究おたすけAI壁打ちナビ（8シーン対応） -->
-            <div id="scontent-helper" class="p-5 sm:p-6 space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h4 class="text-sm sm:text-base font-extrabold text-slate-900">今困っているシーンを選んで、AIと壁打ちしよう</h4>
-                        <p class="text-[11px] text-slate-500 mt-0.5">答えをそのまま書かせるのではなく、考えを深める切り口や質問を引き出します。</p>
-                    </div>
-                    <button type="button" onclick="fillHelperSceneSample()" class="text-[11px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-pen-nib text-amber-700"></i>
-                        <span>このシーンの記入例を入れる</span>
-                    </button>
-                </div>
-
-                <!-- 初見向け用語ミニガイド -->
-                <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-3 text-[11px] text-sky-950 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <div><strong class="text-sky-700">📖 問い(RQ)とは：</strong>リサーチクエスチョンの略。「〜はなぜ〜か？」と調べたり実験したりして確かめる疑問文のことです。</div>
-                    <div><strong class="text-sky-700">📖 対照実験とは：</strong>条件を変えたグループと、何も変えない基準グループ（比較対象）を並べて違いを比べる実験方法です。</div>
-                    <div><strong class="text-sky-700">📖 探究公害とは：</strong>下調べなしで企業や自治体にアポを取り、「教えてください」と丸投げして相手の手間を奪ってしまうことです。</div>
-                </div>
-
-                <!-- 8つの壁打ちシーン選択カード -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                    <button type="button" onclick="selectHelperScene('theme')" id="hscene-theme" class="hscene-btn p-3 rounded-2xl border-2 border-cyan-500 bg-cyan-50/80 text-left transition shadow-2xs">
-                        <div class="text-xs font-extrabold text-cyan-950 flex items-center gap-1.5">
-                            <i class="fa-solid fa-seedling text-emerald-500"></i>
-                            <span>1. テーマ・問いの壁打ち</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">興味はあるが「問い(RQ)」に絞り込めない</p>
-                    </button>
-                    <button type="button" onclick="selectHelperScene('survey')" id="hscene-survey" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
-                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                            <i class="fa-solid fa-square-poll-vertical text-cyan-600"></i>
-                            <span>2. アンケート項目作成</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">仮説を確かめる質問設計・誘導尋問の防止</p>
-                    </button>
-                    <button type="button" onclick="selectHelperScene('hearing')" id="hscene-hearing" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
-                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                            <i class="fa-solid fa-microphone-lines text-amber-500"></i>
-                            <span>3. ヒアリング質問設計</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">専門家や地域の方に「現場の本音」を聞く準備</p>
-                    </button>
-                    <button type="button" onclick="selectHelperScene('appointment')" id="hscene-appointment" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
-                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                            <i class="fa-solid fa-envelope-open-text text-rose-500"></i>
-                            <span>4. アポ取り・連絡マナー</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">探究公害を防ぎ、失礼なく協力依頼する準備</p>
-                    </button>
-                    <button type="button" onclick="selectHelperScene('experiment')" id="hscene-experiment" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
-                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                            <i class="fa-solid fa-flask-vial text-sky-600"></i>
-                            <span>5. 実験計画・対照実験</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">【理系向け】条件統制・比較対象・N数の設計</p>
-                    </button>
-                    <button type="button" onclick="selectHelperScene('prototype')" id="hscene-prototype" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
-                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                            <i class="fa-solid fa-cubes text-orange-500"></i>
-                            <span>6. 試作品企画・効果測定</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">【プロデュース型】独りよがり防止・評価指標設計</p>
-                    </button>
-                    <button type="button" onclick="selectHelperScene('literature')" id="hscene-literature" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
-                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                            <i class="fa-solid fa-book-bookmark text-teal-600"></i>
-                            <span>7. 文献比較・ギャップ発見</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">【レビュー型】調べ学習脱却・未解明点の特定</p>
-                    </button>
-                    <button type="button" onclick="selectHelperScene('analysis')" id="hscene-analysis" class="hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition">
-                        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                            <i class="fa-solid fa-chart-line text-emerald-600"></i>
-                            <span>8. データ分析・考察深掘り</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">グラフ選びと「結果」から「考察」への変換</p>
-                    </button>
+            <div id="scontent-helper" class="p-3 sm:p-6 space-y-3">
+                <div class="space-y-1">
+                    <label for="helper-scene" class="block text-sm font-extrabold text-slate-900">相談したいこと</label>
+                    <select id="helper-scene" onchange="selectHelperScene(this.value)" class="w-full min-h-11 rounded-xl border-2 border-cyan-200 bg-white px-3 text-base">
+                        <option value="theme">1. テーマ・問いを決める</option>
+                        <option value="survey">2. アンケートを作る</option>
+                        <option value="hearing">3. インタビューの質問を考える</option>
+                        <option value="appointment">4. 協力依頼・連絡をする</option>
+                        <option value="experiment">5. 実験を計画する</option>
+                        <option value="prototype">6. 試作品を作って試す</option>
+                        <option value="literature">7. 先行研究を比べる</option>
+                        <option value="analysis">8. データを分析し、考察する</option>
+                    </select>
                 </div>
 
                 <!-- 選択したシーンに応じた対話型ナビゲーション領域 -->
@@ -530,7 +466,6 @@
 
         let currentHelperScene = 'theme';
         let helperSelections = {};
-        let helperAiResponses = {};
         let selectedDeliverableFile = null;
 
         // 初期化処理（Google Sites等のiframe埋め込みでも確実に発火させる）
@@ -682,7 +617,6 @@
 
             // タブ①リセット
             helperSelections = {};
-            helperAiResponses = {};
             selectHelperScene('theme');
 
             // タブ②リセット
@@ -955,123 +889,70 @@
 
         function selectHelperScene(sceneKey) {
             currentHelperScene = sceneKey;
-            const scenes = ['theme', 'survey', 'hearing', 'appointment', 'experiment', 'prototype', 'literature', 'analysis'];
-            scenes.forEach(k => {
-                const btn = document.getElementById(`hscene-${k}`);
-                if (!btn) return;
-                if (k === sceneKey) {
-                    btn.className = "hscene-btn p-3 rounded-2xl border-2 border-cyan-500 bg-cyan-50/80 text-left transition shadow-2xs";
-                } else {
-                    btn.className = "hscene-btn p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-cyan-300 text-left transition";
-                }
-            });
+            document.getElementById('helper-scene').value = sceneKey;
 
             const scene = HELPER_SCENES[sceneKey];
             if (!helperSelections[sceneKey]) {
                 helperSelections[sceneKey] = { option: scene.options[0].label, in1: "", in2: "" };
             }
             const state = helperSelections[sceneKey];
-            const savedAiRes = helperAiResponses[sceneKey] || "";
 
             const body = document.getElementById('helper-interactive-body');
             if (!body) return;
             body.innerHTML = `
-                <div class="flex items-center justify-between border-b-2 border-cyan-100 pb-2.5">
-                    <h4 class="text-sm font-extrabold text-cyan-950">${scene.title}</h4>
+                <div class="space-y-1">
+                    <label for="helper-option" class="block text-sm font-bold text-slate-800">今の状況</label>
+                    <select id="helper-option" onchange="updateHelperOption(this.value)" class="w-full min-h-11 rounded-xl border border-slate-300 bg-white px-2 text-base">
+                        ${scene.options.map(o => `<option ${state.option === o.label ? 'selected' : ''}>${o.label}</option>`).join('')}
+                    </select>
                 </div>
-
-                <!-- 選択肢ステップ -->
-                <div class="space-y-2">
-                    <label class="block text-xs font-extrabold text-slate-700">${scene.step1Label}</label>
-                    <div class="space-y-1.5">
-                        ${scene.options.map((o) => `
-                            <label class="flex items-center gap-2.5 p-3 rounded-2xl border-2 bg-white cursor-pointer transition ${state.option === o.label ? 'border-cyan-500 bg-cyan-50/50' : 'border-slate-100 hover:border-cyan-200'}">
-                                <input type="radio" name="helper-opt" ${state.option === o.label ? 'checked' : ''} onchange="updateHelperOption('${o.label}')" class="text-cyan-600 focus:ring-cyan-500">
-                                <span class="text-xs font-bold text-slate-800">${o.label}</span>
-                            </label>
-                        `).join('')}
-                    </div>
+                <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-sm font-bold text-slate-800">相談メモ</h4>
+                    <button type="button" onclick="fillHelperSceneSample()" class="min-h-11 rounded-xl border border-amber-300 bg-amber-100 px-3 text-sm font-bold text-amber-900">記入例を入れる</button>
                 </div>
 
                 <!-- 思考整理メモ入力 -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1">${scene.input1Label}</label>
-                        <textarea id="helper-in1" rows="2" oninput="updateHelperInputs()" placeholder="${scene.input1Placeholder}" class="w-full rounded-2xl border-slate-200 border-2 px-3 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none">${state.in1}</textarea>
+                        <label for="helper-in1" class="block text-sm font-bold text-slate-700 mb-1">${scene.input1Label}</label>
+                        <textarea id="helper-in1" rows="2" oninput="updateHelperInputs()" placeholder="${scene.input1Placeholder}" class="w-full rounded-2xl border-slate-200 border-2 px-3 py-2 text-base bg-white focus:border-cyan-400 focus:outline-none"></textarea>
                     </div>
                     <div>
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1">${scene.input2Label}</label>
-                        <textarea id="helper-in2" rows="2" oninput="updateHelperInputs()" placeholder="${scene.input2Placeholder}" class="w-full rounded-2xl border-slate-200 border-2 px-3 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none">${state.in2}</textarea>
+                        <label for="helper-in2" class="block text-sm font-bold text-slate-700 mb-1">${scene.input2Label}</label>
+                        <textarea id="helper-in2" rows="2" oninput="updateHelperInputs()" placeholder="${scene.input2Placeholder}" class="w-full rounded-2xl border-slate-200 border-2 px-3 py-2 text-base bg-white focus:border-cyan-400 focus:outline-none"></textarea>
                     </div>
                 </div>
 
-                <!-- 探究公害防止・事前チェック -->
-                <div class="space-y-2 pt-1">
-                    <div class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                        <i class="fa-solid fa-shield-halved text-rose-500"></i>
-                        <span>壁打ち前に確認すべきチェック項目</span>
+                <div class="space-y-2">
+                    <p class="text-sm text-slate-700">相談文をコピーし、Geminiを開いて貼り付けます。</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="copyHelperPrompt()" class="min-h-11 rounded-xl bg-cyan-800 px-3 text-sm font-bold text-white">相談文をコピー</button>
+                        <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-xl border border-cyan-300 bg-white px-3 text-sm font-bold text-cyan-900">Geminiを開く ↗</a>
                     </div>
-                    <div class="space-y-1.5">
-                        ${scene.gateChecks.map(chk => `
-                            <label class="flex items-start gap-2 p-2.5 rounded-xl bg-white border border-slate-200 cursor-pointer">
-                                <input type="checkbox" class="mt-0.5 rounded text-cyan-600">
-                                <span class="text-[11px] font-medium text-slate-700 leading-snug">${chk}</span>
-                            </label>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <!-- ブラウザ内AIメンター直接実行エリア -->
-                <div class="bg-gradient-to-br from-sky-600 via-cyan-600 to-emerald-600 text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <span class="text-xs font-extrabold text-emerald-100 flex items-center gap-1.5">
-                                <i class="fa-solid fa-sparkles"></i>
-                                アプリ内 Gemini 壁打ちメンター
-                            </span>
-                            <p class="text-[11px] text-cyan-50 mt-0.5">答えを教えるのではなく、あなたの考えを深める問いかけと選択肢を返します。</p>
-                        </div>
-                        <button type="button" id="btn-run-inapp-ai" onclick="askInAppGeminiMentor()" class="pop-btn bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-extrabold px-4 py-2.5 rounded-2xl transition flex items-center gap-1.5 shrink-0">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span>この内容でAIに壁打ち相談する</span>
-                        </button>
-                    </div>
-
-                    <!-- AI応答表示領域 -->
-                    <div id="inapp-ai-response-box" class="${savedAiRes ? '' : 'hidden'} bg-white text-slate-800 rounded-xl p-4 text-xs leading-relaxed space-y-2 shadow-inner">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
-                            <span class="font-extrabold text-cyan-700 flex items-center gap-1.5">
-                                <i class="fa-solid fa-robot text-emerald-500"></i>
-                                AIメンターからの問いかけ・視点提案
-                            </span>
-                            <button type="button" onclick="reflectionFromHelperToPlan()" class="text-[11px] font-extrabold bg-cyan-100 hover:bg-cyan-200 text-cyan-800 px-2.5 py-1 rounded-lg transition">
-                                計画タブへメモ転記 →
-                            </button>
-                        </div>
-                        <div id="inapp-ai-response-text" class="whitespace-pre-wrap text-slate-700 font-medium pt-1">${savedAiRes}</div>
-                    </div>
-
-                    <!-- フォールバック：プロンプト確認＆別タブGemini起動 -->
-                    <details class="pt-1">
-                        <summary class="text-[11px] font-bold text-cyan-100 cursor-pointer hover:text-white select-none">
-                            ▶ 学校のGoogleアカウントで別タブのGeminiを使う場合（プロンプト表示・コピー）
-                        </summary>
-                        <div class="mt-2 space-y-2">
-                            <textarea id="helper-generated-prompt" rows="4" readonly class="w-full rounded-xl bg-black/25 border border-white/20 p-2.5 text-[11px] text-white font-mono leading-relaxed focus:outline-none"></textarea>
-                            <div class="flex flex-wrap justify-end gap-2">
-                                <button type="button" onclick="copyHelperPrompt()" class="text-[11px] font-bold bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl transition">
-                                    <i class="fa-regular fa-copy mr-1"></i>プロンプトをコピー
-                                </button>
-                                <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" onclick="copyHelperPrompt()" class="text-[11px] font-extrabold bg-white text-cyan-700 hover:bg-cyan-50 px-3 py-1.5 rounded-xl transition inline-flex items-center gap-1">
-                                    <span>コピーしてGeminiを開く</span>
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                </a>
-                            </div>
-                        </div>
+                    <details id="helper-prompt-preview" class="text-sm text-slate-700">
+                        <summary class="cursor-pointer py-2">相談文を確認</summary>
+                        <textarea id="helper-generated-prompt" aria-label="Geminiに貼り付ける相談文" rows="5" readonly class="w-full rounded-xl border border-slate-300 bg-white p-2 text-base"></textarea>
                     </details>
                 </div>
+                <details class="text-sm text-slate-700">
+                    <summary class="cursor-pointer py-2">相談前のチェック・用語</summary>
+                    <div class="space-y-2">
+                        ${scene.gateChecks.map(chk => `
+                            <label class="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-2">
+                                <input type="checkbox" class="mt-1 text-cyan-700">
+                                <span>${chk}</span>
+                            </label>
+                        `).join('')}
+                        <p><strong>問い（RQ）</strong>は、調査や実験で答えを確かめる疑問です。</p>
+                        <p><strong>対照実験</strong>では、注目する条件を変えた場合と基準となる場合を比べます。</p>
+                        <p><strong>協力依頼</strong>の前に、公開資料を調べ、相手に聞きたいことを絞ります。</p>
+                    </div>
+                </details>
+                <button type="button" onclick="reflectionFromHelperToPlan()" class="min-h-11 rounded-xl border border-cyan-200 bg-white px-3 text-sm font-bold text-cyan-900">研究計画にメモを移す →</button>
             `;
 
+            document.getElementById('helper-in1').value = state.in1;
+            document.getElementById('helper-in2').value = state.in2;
             refreshHelperPrompt();
         }
 
@@ -1096,74 +977,6 @@
             if (promptEl && scene && state) {
                 promptEl.value = scene.buildPrompt(state.option, state.in1, state.in2, rTypeLabel);
             }
-        }
-
-        async function askInAppGeminiMentor() {
-            const state = helperSelections[currentHelperScene];
-            if (!state || (!state.in1 && !state.in2)) {
-                showToast("相談したいキーワードや相手先を少しでも入力してから押してください", "warning");
-                return;
-            }
-
-            const btn = document.getElementById('btn-run-inapp-ai');
-            const resBox = document.getElementById('inapp-ai-response-box');
-            const resText = document.getElementById('inapp-ai-response-text');
-
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>AIメンターが思考中...</span>`;
-            resBox.classList.remove('hidden');
-            resText.innerHTML = `<span class="text-cyan-700 font-bold">あなたの入力内容を分析し、考えを深めるための問いかけを作成しています...</span>`;
-
-            const userPrompt = document.getElementById('helper-generated-prompt').value;
-            const systemInstruction = `あなたは岡山学芸館高校の課題研究（探究学習）をサポートする「AI壁打ちメンター」です。
-【絶対ルール】
-1. 生徒に「研究テーマの完成形」「アンケートの完成文」「アポ取りメールの完成文」などの答えをそのまま書かないでください（ハンドブックP.7の良識あるAI活用の徹底）。
-2. 生徒自身が考えて選べるように、「切り口の選択肢（A案・B案・C案）」と「次に考えるべき2〜3個の鋭い質問」を提示してください。
-3. 「平和」「活性化」「SDGs」などの抽象的な言葉（マジックワード）があれば、「顔の見える誰の・どんな行動を変えたいか？」と具体化を促してください。
-4. 高校生に親しみやすく、前向きで励ましのある丁寧なトーン（箇条書き活用・400〜600文字程度）で回答してください。`;
-
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            const payload = {
-                contents: [{ parts: [{ text: userPrompt }] }],
-                systemInstruction: { parts: [{ text: systemInstruction }] }
-            };
-
-            let success = false;
-            let delay = 1000;
-            for (let attempt = 0; attempt < 3; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    const result = await response.json();
-                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (text) {
-                        helperAiResponses[currentHelperScene] = text;
-                        resText.textContent = text;
-                        success = true;
-                        showToast("AIメンターからの壁打ちコメントが届きました！", "success");
-                        break;
-                    }
-                } catch (e) {
-                    if (attempt < 2) {
-                        await new Promise(r => setTimeout(r, delay));
-                        delay *= 2;
-                    }
-                }
-            }
-
-            if (!success) {
-                resText.innerHTML = `<span class="text-rose-600 font-bold">現在このブラウザ環境からは直接API接続が制限されています。</span><br>すぐ下の「▶ 学校のGoogleアカウントで別タブのGeminiを使う場合」を開き、<strong>「コピーしてGeminiを開く」</strong>ボタンを押すと、学校のGoogleアカウントのGeminiでそのまま壁打ちが続けられます！`;
-                showToast("別タブのGemini起動ボタンをご利用ください", "warning");
-            }
-
-            btn.disabled = false;
-            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>もう一度AIに壁打ち相談する</span>`;
         }
 
         // 初見ユーザー向け：全体サンプル自動入力
@@ -1231,7 +1044,7 @@
             if (in2El) in2El.value = sample.in2;
             refreshHelperPrompt();
             if (notify) {
-                showToast("このシーンの記入例を入力しました！「この内容でAIに壁打ち相談する」を押してみましょう", "success");
+                showToast("記入例を入れました。自分の内容に書き換えられます。", "success");
             }
         }
 
@@ -1273,12 +1086,24 @@
             }
         }
 
-        function copyHelperPrompt() {
+        async function copyHelperPrompt() {
             const ta = document.getElementById('helper-generated-prompt');
-            if (!ta) return;
-            ta.select();
-            document.execCommand('copy');
-            showToast("相談用プロンプトをコピーしました！Gemini等に貼り付けて壁打ちしましょう", "success");
+            const state = helperSelections[currentHelperScene];
+            if (!state.in1.trim() && !state.in2.trim()) {
+                showToast("相談メモを入力してください", "warning");
+                document.getElementById('helper-in1').focus();
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(ta.value);
+                showToast("コピーしました。Geminiを開いて貼り付けてください", "success");
+            } catch {
+                document.getElementById('helper-prompt-preview').open = true;
+                ta.focus();
+                ta.select();
+                showToast("相談文を表示しました。端末のコピー操作を使ってください", "warning");
+            }
         }
 
         function reflectionFromHelperToPlan() {
