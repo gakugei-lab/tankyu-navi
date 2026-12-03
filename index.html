@@ -211,96 +211,87 @@
                 </div>
             </div>
 
-            <!-- タブ②：研究計画＆マジックワード診断 -->
-            <div id="scontent-plan" class="p-5 sm:p-6 space-y-5 hidden">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <!-- タブ②：研究計画＆診断 -->
+            <div id="scontent-plan" class="p-3 sm:p-6 space-y-3 hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <span id="plan-type-label" class="text-xs font-extrabold bg-cyan-100 text-cyan-800 px-2.5 py-0.5 rounded-full">仮説検証型</span>
-                        <h3 class="text-base font-extrabold text-slate-900 mt-1">研究計画セルフ診断＆マジックワードチェック</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">簡易チェックは外部に送信しません。AIに相談するときは、相談文をコピーして貼り付けます。</p>
+                        <h3 class="text-sm font-extrabold text-slate-900">研究計画をまとめる</h3>
+                        <span id="plan-type-label" class="inline-block mt-1 rounded-full bg-cyan-100 px-2.5 py-0.5 text-xs font-bold text-cyan-800">仮説検証型</span>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="fillPlanSample()" class="text-[11px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl transition flex items-center gap-1">
-                            <i class="fa-solid fa-pen-nib text-amber-700"></i>記入例を入れる
-                        </button>
-                        <button type="button" onclick="checkResearchPlan()" class="pop-btn bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-list-check"></i>研究計画を簡易チェック
-                        </button>
-                        <button type="button" onclick="copyPlanPrompt()" class="pop-btn bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-                            <i class="fa-regular fa-copy"></i>相談文をコピー
-                        </button>
-                    </div>
+                    <button type="button" onclick="fillPlanSample()" class="min-h-11 rounded-xl border border-amber-300 bg-amber-100 px-3 text-sm font-bold text-amber-900">記入例を入れる</button>
                 </div>
 
-                <details id="plan-prompt-preview" class="hidden text-sm text-slate-700">
-                    <summary class="cursor-pointer py-2">コピーする相談文</summary>
-                    <textarea id="plan-generated-prompt" aria-label="生成AIに貼り付ける相談文" rows="6" readonly class="w-full rounded-xl border border-slate-300 bg-white p-2 text-base"></textarea>
-                </details>
-
-                <!-- 初見向け用語ミニガイド -->
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-700 flex flex-col sm:flex-row gap-2 sm:gap-4">
-                    <div><strong class="text-cyan-800">💡 先行研究とは：</strong>すでに他の研究者や自治体が発表した論文・白書・調査データのこと。最低2本読んで「まだ分かっていない点」を探します。</div>
-                    <div><strong class="text-amber-800">⚠️ マジックワードとは：</strong>「活性化」「SDGs」「意識向上」など、人によって意味が曖昧で測定できない言葉のこと。具体的な行動や数値に言い換えます。</div>
-                </div>
-
-                <!-- 研究計画の簡易チェック結果 -->
-                <div id="plan-check-box" class="hidden bg-gradient-to-br from-cyan-50 via-teal-50 to-emerald-50 border-2 border-cyan-200 rounded-2xl p-4 space-y-2 shadow-2xs">
-                    <div class="flex items-center justify-between border-b border-cyan-200/70 pb-1.5">
-                        <span class="text-xs font-extrabold text-cyan-900 flex items-center gap-1.5">
-                            <i class="fa-solid fa-list-check text-teal-600"></i>
-                            簡易チェックの結果
-                        </span>
-                        <button type="button" onclick="document.getElementById('plan-check-box').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xs">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
-                    <div id="plan-check-text" class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed font-medium pt-1"></div>
-                </div>
-
-                <!-- マジックワード自動検知アラート -->
-                <div id="magic-word-alert" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2.5">
-                    <div class="flex items-start gap-2.5">
-                        <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
-                        <div class="text-xs text-amber-900">
-                            <span class="font-bold">抽象的な言葉（マジックワード）が検出されました：</span>
-                            <span id="detected-magic-words" class="font-extrabold underline"></span>
-                            <p class="mt-1 text-amber-800">ハンドブックP.3より：「顔のみえない相手の行動は変えられません」。下の選択肢から具体化の切り口を選んで書き換えてみましょう。</p>
+                <div class="rounded-2xl border-2 border-cyan-100 bg-slate-50 p-4 sm:p-5 space-y-4">
+                    <!-- 研究計画入力フィールド（研究タイプに応じてラベルが自動変化） -->
+                    <div class="space-y-3">
+                        <div>
+                            <label for="plan-title" class="block text-sm font-bold text-slate-700 mb-1">研究テーマ（仮タイトル）</label>
+                            <input type="text" id="plan-title" oninput="checkMagicWords()" placeholder="例：〇〇地区における高校生向け△△の有効性" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-base">
+                        </div>
+                        <div>
+                            <label for="plan-f1" id="lbl-plan-f1" class="block text-sm font-bold text-slate-700 mb-1">① リサーチクエスチョン（明らかにしたい問い）</label>
+                            <textarea id="plan-f1" rows="2" oninput="checkMagicWords()" placeholder="「〜はなぜ〜なのか？」「〜すると〜はどう変わるか？」と「？」で終わる形で記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-base"></textarea>
+                        </div>
+                        <div>
+                            <label for="plan-f2" id="lbl-plan-f2" class="block text-sm font-bold text-slate-700 mb-1">② 先行研究・現状調査でわかったこと</label>
+                            <textarea id="plan-f2" rows="2" oninput="checkMagicWords()" placeholder="すでに分かっていることと、まだ分かっていないこと（ギャップ）を記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-base"></textarea>
+                        </div>
+                        <div>
+                            <label for="plan-f3" id="lbl-plan-f3" class="block text-sm font-bold text-slate-700 mb-1">③ 仮説とその根拠（予想される答え）</label>
+                            <textarea id="plan-f3" rows="2" oninput="checkMagicWords()" placeholder="先行研究や事前調査を根拠に、予想される答えを記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-base"></textarea>
+                        </div>
+                        <div>
+                            <label for="plan-f4" id="lbl-plan-f4" class="block text-sm font-bold text-slate-700 mb-1">④ 検証方法・アクション計画（誰に・いつ・どこで・どうやって）</label>
+                            <textarea id="plan-f4" rows="2" oninput="checkMagicWords()" placeholder="第三者が同じ実験・調査を再現できるように具体的に記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-base"></textarea>
                         </div>
                     </div>
-                    <div class="pt-1 border-t border-amber-200/80">
-                        <span class="text-[11px] font-bold text-amber-900 block mb-1.5">具体化ナビ：誰の・どんな行動を変えたいですか？</span>
-                        <div class="flex flex-wrap gap-1.5">
-                            <button type="button" onclick="selectMagicGuide('校内の同級生・後輩')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">校内の同級生・後輩</button>
-                            <button type="button" onclick="selectMagicGuide('地域の小中学生')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">地域の小中学生</button>
-                            <button type="button" onclick="selectMagicGuide('地元商店街・施設利用者')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">地元商店街・施設利用者</button>
-                            <button type="button" onclick="selectMagicGuide('特定の自然環境・生物種')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">特定の自然環境・生物種</button>
-                        </div>
-                        <div id="mw-guide-result" class="hidden mt-2 text-xs bg-white/90 p-2.5 rounded-lg text-slate-700 border border-amber-200"></div>
-                    </div>
-                </div>
 
-                <!-- 研究計画入力フィールド（研究タイプに応じてラベルが自動変化） -->
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">研究テーマ（仮タイトル）</label>
-                        <input type="text" id="plan-title" oninput="checkMagicWords()" placeholder="例：〇〇地区における高校生向け△△の有効性" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm">
+                    <div class="space-y-2">
+                        <button type="button" onclick="checkResearchPlan()" class="min-h-11 rounded-xl bg-cyan-800 px-3 text-sm font-bold text-white">研究計画を簡易チェック</button>
+                        <section id="plan-check-box" aria-labelledby="plan-check-heading" class="hidden rounded-xl border border-cyan-200 bg-white p-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 id="plan-check-heading" class="text-sm font-bold text-cyan-900">簡易チェックの結果</h4>
+                                <button type="button" onclick="document.getElementById('plan-check-box').classList.add('hidden')" class="min-h-11 px-2 text-sm text-slate-600">閉じる</button>
+                            </div>
+                            <div id="plan-check-text" aria-live="polite" class="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800"></div>
+                        </section>
                     </div>
-                    <div>
-                        <label id="lbl-plan-f1" class="block text-xs font-bold text-slate-700 mb-1">① リサーチクエスチョン（明らかにしたい問い）</label>
-                        <textarea id="plan-f1" rows="2" oninput="checkMagicWords()" placeholder="「〜はなぜ〜なのか？」「〜すると〜はどう変わるか？」と「？」で終わる形で記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm"></textarea>
+                    <div class="space-y-2 border-t border-slate-200 pt-3">
+                        <p class="text-sm text-slate-700">AIに相談するときは、相談文をコピーして貼り付けます。</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="copyPlanPrompt()" class="min-h-11 rounded-xl border border-cyan-300 bg-white px-3 text-sm font-bold text-cyan-900">相談文をコピー</button>
+                            <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-xl border border-cyan-300 bg-white px-3 text-sm font-bold text-cyan-900">Geminiを開く ↗</a>
+                        </div>
+                        <details id="plan-prompt-preview" class="hidden text-sm text-slate-700">
+                            <summary class="cursor-pointer py-2">コピーする相談文</summary>
+                            <textarea id="plan-generated-prompt" aria-label="生成AIに貼り付ける相談文" rows="6" readonly class="w-full rounded-xl border border-slate-300 bg-white p-2 text-base"></textarea>
+                        </details>
                     </div>
-                    <div>
-                        <label id="lbl-plan-f2" class="block text-xs font-bold text-slate-700 mb-1">② 先行研究・現状調査でわかったこと</label>
-                        <textarea id="plan-f2" rows="2" oninput="checkMagicWords()" placeholder="すでに分かっていることと、まだ分かっていないこと（ギャップ）を記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm"></textarea>
-                    </div>
-                    <div>
-                        <label id="lbl-plan-f3" class="block text-xs font-bold text-slate-700 mb-1">③ 仮説とその根拠（予想される答え）</label>
-                        <textarea id="plan-f3" rows="2" oninput="checkMagicWords()" placeholder="先行研究や事前調査を根拠に、予想される答えを記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm"></textarea>
-                    </div>
-                    <div>
-                        <label id="lbl-plan-f4" class="block text-xs font-bold text-slate-700 mb-1">④ 検証方法・アクション計画（誰に・いつ・どこで・どうやって）</label>
-                        <textarea id="plan-f4" rows="2" oninput="checkMagicWords()" placeholder="第三者が同じ実験・調査を再現できるように具体的に記述" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm"></textarea>
-                    </div>
+                    <details id="plan-guide" class="space-y-2 text-sm text-slate-700">
+                        <summary class="cursor-pointer py-2">書き方のヒント・用語</summary>
+                        <p><strong>先行研究</strong>は、同じ問いや関連するテーマについて、これまでに行われた研究です。何が分かっていて、何がまだ分かっていないかを整理します。</p>
+                        <p><strong>マジックワード</strong>は、「活性化」など、何を指すか広く解釈できる言葉です。誰の何がどう変わるかを書きます。</p>
+                        <div id="magic-word-alert" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2.5">
+                            <div class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+                                <div class="text-xs text-amber-900">
+                                    <span class="font-bold">入力欄で見つかった言葉：</span>
+                                    <span id="detected-magic-words" class="font-extrabold underline"></span>
+                            
+                                </div>
+                            </div>
+                            <div class="pt-1 border-t border-amber-200/80">
+                                <span class="text-[11px] font-bold text-amber-900 block mb-1.5">具体化ナビ：誰の・どんな行動を変えたいですか？</span>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="selectMagicGuide('校内の同級生・後輩')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">校内の同級生・後輩</button>
+                                    <button type="button" onclick="selectMagicGuide('地域の小中学生')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">地域の小中学生</button>
+                                    <button type="button" onclick="selectMagicGuide('地元商店街・施設利用者')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">地元商店街・施設利用者</button>
+                                    <button type="button" onclick="selectMagicGuide('特定の自然環境・生物種')" class="mw-chip text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition">特定の自然環境・生物種</button>
+                                </div>
+                                <div id="mw-guide-result" class="hidden mt-2 text-xs bg-white/90 p-2.5 rounded-lg text-slate-700 border border-amber-200"></div>
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </div>
 
@@ -428,10 +419,28 @@
             report: { label: "論文レポート", diff: "難易度:高" }
         };
 
-        const MAGIC_WORDS = [
-            "平和", "活性化", "SDGs", "サステナブル", "意識向上", "魅力発信",
-            "地域貢献", "幸福", "改善", "よりよい", "みんな", "環境問題"
-        ];
+        const MAGIC_WORD_HINTS = {
+            "活性化": "例：放課後に商店街へ立ち寄る高校生の人数",
+            "意識向上": "例：分別ルールを正しく答えられた生徒の割合",
+            "魅力発信": "例：紹介した店舗を訪れたいと答えた生徒の割合",
+            "地域貢献": "例：地域行事の参加者や運営ボランティアの人数",
+            "SDGs": "対象の課題を絞る。例：学食の食べ残しの量",
+            "サステナブル": "何を長く保つかを示す。例：資材の再利用回数",
+            "環境問題": "対象と測る項目を絞る。例：校内で出るプラスチックごみの量",
+            "平和": "対象となる地域・期間と、減らしたい対立や被害を示す",
+            "幸福": "誰のどの面に注目するかを示す。例：学校生活への満足度",
+            "改善": "改善前後で比べる指標を示す。例：作業時間や誤答数",
+            "よりよい": "「よい」と判断する基準を示す。例：待ち時間が短い",
+            "みんな": "誰を指すかを限定する。例：本校の2年生",
+            "関心を高め": "例：テーマについて自分で調べた生徒の割合",
+            "意識を高め": "例：行動を変えると答えた生徒の割合",
+            "利用しやす": "例：初めての利用者が操作を完了するまでの時間",
+            "分かりやす": "例：説明を読んだ後の確認問題の正答率",
+            "効果的": "何への効果かを示す。例：練習前後の正答率",
+            "影響": "何が何に影響するかを示す。例：睡眠時間と授業中の眠気",
+            "増や": "増やす対象・期間・数え方を示す",
+            "減ら": "減らす対象・期間・数え方を示す"
+        };
 
         const SYLLABUS_PHASES = {
             "1": {
@@ -570,6 +579,7 @@
             document.getElementById('lbl-plan-f2').textContent = rType.f2;
             document.getElementById('lbl-plan-f3').textContent = rType.f3;
             document.getElementById('lbl-plan-f4').textContent = rType.f4;
+            checkMagicWords();
 
             // タブ①（AIプロンプト）の研究タイプ反映
             if (typeof refreshHelperPrompt === 'function') {
@@ -632,6 +642,7 @@
             document.getElementById('magic-word-alert').classList.add('hidden');
             document.getElementById('mw-guide-result').classList.add('hidden');
             document.getElementById('plan-check-box').classList.add('hidden');
+            document.getElementById('plan-guide').open = false;
             const planPreview = document.getElementById('plan-prompt-preview');
             planPreview.open = false;
             planPreview.classList.add('hidden');
@@ -1137,6 +1148,7 @@
         // 4. タブ②：研究計画＆マジックワード診断
         // ------------------------------------------
         function checkMagicWords() {
+            document.getElementById('plan-check-box').classList.add('hidden');
             const allText = [
                 document.getElementById('plan-title').value,
                 document.getElementById('plan-f1').value,
@@ -1145,7 +1157,7 @@
                 document.getElementById('plan-f4').value
             ].join(" ");
 
-            const found = MAGIC_WORDS.filter(w => allText.includes(w));
+            const found = Object.keys(MAGIC_WORD_HINTS).filter(word => allText.includes(word));
             const alertBox = document.getElementById('magic-word-alert');
             if (found.length > 0) {
                 alertBox.classList.remove('hidden');
@@ -1217,17 +1229,18 @@ ${plan}
             }
 
             const missing = fields.filter(field => !field.value).map(field => field.label);
-            const allText = fields.map(field => field.value).join(" ");
-            const abstractWords = MAGIC_WORDS.filter(word => allText.includes(word));
-            const lines = [`入力済み：${fields.length - missing.length} / ${fields.length}項目`];
+            const words = Object.entries(MAGIC_WORD_HINTS);
+            const matches = fields.flatMap(({label, value}) => words
+                .filter(([word]) => value.includes(word))
+                .map(([word, hint]) => `・${label}の「${word}」\n  ${hint}`));
+            const lines = matches.length
+                ? ["具体化を考えたい言葉", ...matches]
+                : ["登録した注意語は見つかりませんでした。", "次に、誰・何を調べ、どの期間や条件で比べるかが書けているか確認しましょう。"];
             if (missing.length) {
-                lines.push("未入力の項目", ...missing.map(label => `・${label}`));
-            }
-            if (abstractWords.length) {
-                lines.push(`具体化したい言葉：${abstractWords.join("、")}`, "誰・何を対象にし、何を比べるかを具体的に書きましょう。");
+                lines.push("", "未入力の項目", ...missing.map(label => `・${label}`));
             }
             if (sessionState.researchType === "hypothesis" && fields[1].value && !/[？?]/.test(fields[1].value)) {
-                lines.push("研究の問いは「〜はなぜか？」など、確かめたいことが伝わる疑問文にしましょう。");
+                lines.push("", "問いが、確かめたいことの伝わる疑問文になっているか確認しましょう。");
             }
             document.getElementById('plan-check-text').textContent = lines.join("\n");
             document.getElementById('plan-check-box').classList.remove('hidden');
