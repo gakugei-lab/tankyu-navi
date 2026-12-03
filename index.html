@@ -217,20 +217,25 @@
                     <div>
                         <span id="plan-type-label" class="text-xs font-extrabold bg-cyan-100 text-cyan-800 px-2.5 py-0.5 rounded-full">仮説検証型</span>
                         <h3 class="text-base font-extrabold text-slate-900 mt-1">研究計画セルフ診断＆マジックワードチェック</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">計画を書き出してAIから「良い点・改善点」の助言を受けたり、整形テキストをコピーできます。</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">簡易チェックは外部に送信しません。AIに相談するときは、相談文をコピーして貼り付けます。</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="fillPlanSample()" class="text-[11px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl transition flex items-center gap-1">
                             <i class="fa-solid fa-pen-nib text-amber-700"></i>記入例を入れる
                         </button>
-                        <button type="button" id="btn-ai-plan-review" onclick="reviewResearchPlanWithAI()" class="pop-btn bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>AIに良い点・改善点を聞く
+                        <button type="button" onclick="checkResearchPlan()" class="pop-btn bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-check"></i>研究計画を簡易チェック
                         </button>
-                        <button type="button" onclick="copyPlanToClipboard()" class="pop-btn bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-                            <i class="fa-regular fa-copy"></i>計画メモをコピー
+                        <button type="button" onclick="copyPlanPrompt()" class="pop-btn bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i>相談文をコピー
                         </button>
                     </div>
                 </div>
+
+                <details id="plan-prompt-preview" class="hidden text-sm text-slate-700">
+                    <summary class="cursor-pointer py-2">コピーする相談文</summary>
+                    <textarea id="plan-generated-prompt" aria-label="生成AIに貼り付ける相談文" rows="6" readonly class="w-full rounded-xl border border-slate-300 bg-white p-2 text-base"></textarea>
+                </details>
 
                 <!-- 初見向け用語ミニガイド -->
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-700 flex flex-col sm:flex-row gap-2 sm:gap-4">
@@ -238,18 +243,18 @@
                     <div><strong class="text-amber-800">⚠️ マジックワードとは：</strong>「活性化」「SDGs」「意識向上」など、人によって意味が曖昧で測定できない言葉のこと。具体的な行動や数値に言い換えます。</div>
                 </div>
 
-                <!-- AIからの研究計画フィードバック表示ボックス -->
-                <div id="plan-ai-review-box" class="hidden bg-gradient-to-br from-cyan-50 via-teal-50 to-emerald-50 border-2 border-cyan-200 rounded-2xl p-4 space-y-2 shadow-2xs">
+                <!-- 研究計画の簡易チェック結果 -->
+                <div id="plan-check-box" class="hidden bg-gradient-to-br from-cyan-50 via-teal-50 to-emerald-50 border-2 border-cyan-200 rounded-2xl p-4 space-y-2 shadow-2xs">
                     <div class="flex items-center justify-between border-b border-cyan-200/70 pb-1.5">
                         <span class="text-xs font-extrabold text-cyan-900 flex items-center gap-1.5">
-                            <i class="fa-solid fa-robot text-teal-600"></i>
-                            AIメンターによる研究計画診断（良い点・改善点）
+                            <i class="fa-solid fa-list-check text-teal-600"></i>
+                            簡易チェックの結果
                         </span>
-                        <button type="button" onclick="document.getElementById('plan-ai-review-box').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xs">
+                        <button type="button" onclick="document.getElementById('plan-check-box').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xs">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
-                    <div id="plan-ai-review-text" class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed font-medium pt-1"></div>
+                    <div id="plan-check-text" class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed font-medium pt-1"></div>
                 </div>
 
                 <!-- マジックワード自動検知アラート -->
@@ -626,7 +631,11 @@
             });
             document.getElementById('magic-word-alert').classList.add('hidden');
             document.getElementById('mw-guide-result').classList.add('hidden');
-            document.getElementById('plan-ai-review-box').classList.add('hidden');
+            document.getElementById('plan-check-box').classList.add('hidden');
+            const planPreview = document.getElementById('plan-prompt-preview');
+            planPreview.open = false;
+            planPreview.classList.add('hidden');
+            document.getElementById('plan-generated-prompt').value = "";
 
             // タブ④リセット
             selectedDeliverableFile = null;
@@ -1082,7 +1091,7 @@
             document.getElementById('plan-f4').value = s.f4;
             checkMagicWords();
             if (notify) {
-                showToast("研究計画の記入例を入力しました！「AIに良い点・改善点を聞く」も試せます", "success");
+                showToast("記入例を入れました。簡易チェックを試せます。", "success");
             }
         }
 
@@ -1158,127 +1167,70 @@
             resBox.textContent = advices[label] || '';
         }
 
-        function copyPlanToClipboard() {
+        function readResearchPlan() {
             const rType = RESEARCH_TYPES[sessionState.researchType] || RESEARCH_TYPES.hypothesis;
-            const title = document.getElementById('plan-title').value.trim();
-            const f1 = document.getElementById('plan-f1').value.trim();
-            const f2 = document.getElementById('plan-f2').value.trim();
-            const f3 = document.getElementById('plan-f3').value.trim();
-            const f4 = document.getElementById('plan-f4').value.trim();
-
-            if (!title && !f1 && !f2 && !f3 && !f4) {
-                showToast("コピーする計画内容がまだ入力されていません", "warning");
-                return;
-            }
-
-            const text = [
-                `【課題研究Ⅱ 研究計画メモ（${rType.label}）】`,
-                `■ 研究テーマ：${title || '（未入力）'}`,
-                `■ ${rType.f1}：${f1 || '（未入力）'}`,
-                `■ ${rType.f2}：${f2 || '（未入力）'}`,
-                `■ ${rType.f3}：${f3 || '（未入力）'}`,
-                `■ ${rType.f4}：${f4 || '（未入力）'}`
-            ].join("\n");
-
-            const tempTa = document.createElement('textarea');
-            tempTa.value = text;
-            document.body.appendChild(tempTa);
-            tempTa.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempTa);
-            showToast("研究計画メモをクリップボードにコピーしました！", "success");
+            const fields = ['title', 'f1', 'f2', 'f3', 'f4'].map((key, index) => ({
+                label: index === 0 ? "研究テーマ" : rType[key],
+                value: document.getElementById(`plan-${key}`).value.trim()
+            }));
+            return { rType, fields };
         }
 
-        async function reviewResearchPlanWithAI() {
-            const title = document.getElementById('plan-title').value.trim();
-            const f1 = document.getElementById('plan-f1').value.trim();
-            const f2 = document.getElementById('plan-f2').value.trim();
-            const f3 = document.getElementById('plan-f3').value.trim();
-            const f4 = document.getElementById('plan-f4').value.trim();
-
-            if (!title && !f1 && !f3 && !f4) {
-                showToast("まずはテーマやリサーチクエスチョンなどを少しでも入力してください", "warning");
+        async function copyPlanPrompt() {
+            const { rType, fields } = readResearchPlan();
+            if (!fields.some(field => field.value)) {
+                showToast("研究計画を少し入力してからコピーしてください", "warning");
                 return;
             }
 
-            const btn = document.getElementById('btn-ai-plan-review');
-            const box = document.getElementById('plan-ai-review-box');
-            const textEl = document.getElementById('plan-ai-review-text');
-
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>診断中...`;
-            box.classList.remove('hidden');
-            textEl.innerHTML = `<span class="text-cyan-700 font-bold">研究計画の論理構成と検証可能性を分析しています...</span>`;
-
-            const rType = RESEARCH_TYPES[sessionState.researchType] || RESEARCH_TYPES.hypothesis;
-
-            const prompt = `あなたは高校の課題研究（探究学習）を指導するメンターです。生徒が作成した以下の研究計画（${rType.label}）を読み、生徒自身がブラッシュアップできるようにフィードバックしてください。
-※答えを代わりに書くのではなく、生徒が自分で修正できる視点を与えてください。
+            const plan = fields.map(({ label, value }) => `【${label}】${value || "（未入力）"}`).join("\n");
+            const preview = document.getElementById('plan-prompt-preview');
+            const textarea = document.getElementById('plan-generated-prompt');
+            textarea.value = `あなたは高校の探究学習を支援するメンターです。以下の研究計画を、研究タイプに合った観点で確認してください。生徒が自分で修正できるように助言し、計画の代筆はしないでください。
 
 【研究タイプ】${rType.label}
-【研究テーマ】${title || "（未入力）"}
-【${rType.f1}】${f1 || "（未入力）"}
-【${rType.f2}】${f2 || "（未入力）"}
-【${rType.f3}】${f3 || "（未入力）"}
-【${rType.f4}】${f4 || "（未入力）"}
+${plan}
 
-以下の3つの見出しで簡潔に（合計450文字程度で）回答してください：
-1. 【評価できる良い点】（具体的に優れている視点や着眼点）
-2. 【論理・計画の改善ポイント】（問いと仮説のつながり、比較対象や検証方法の具体性、マジックワードの有無など）
-3. 【計画をさらに深めるための質問】（生徒に考えてほしい問いを1〜2個）`;
+次の3項目に分け、450字程度で答えてください。
+1. 良い点：入力内容のどこが良いかを具体的に示す。
+2. 改善点：研究の目的と方法のつながりを見て、優先して直す点を1〜2個示す。
+3. 考えを深める質問：生徒が次に考える問いを1〜2個挙げる。
+未入力の事項や不明な条件は推測で補わず、確認する質問にしてください。`;
 
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            try {
+                await navigator.clipboard.writeText(textarea.value);
+                showToast("相談文をコピーしました。生成AIを開いて貼り付けてください", "success");
+            } catch {
+                preview.classList.remove('hidden');
+                preview.open = true;
+                textarea.focus();
+                textarea.select();
+                showToast("相談文を表示しました。端末のコピー操作を使ってください", "warning");
+            }
+        }
 
-            let success = false;
-            let delay = 1000;
-            for (let attempt = 0; attempt < 3; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-                    });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    const result = await response.json();
-                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (text) {
-                        textEl.textContent = text.trim();
-                        success = true;
-                        showToast("AIによる研究計画の診断が完了しました！", "success");
-                        break;
-                    }
-                } catch (e) {
-                    if (attempt < 2) {
-                        await new Promise(r => setTimeout(r, delay));
-                        delay *= 2;
-                    }
-                }
+        function checkResearchPlan() {
+            const { fields } = readResearchPlan();
+            if (!fields.some(field => field.value)) {
+                showToast("研究計画を少し入力してからチェックしてください", "warning");
+                return;
             }
 
-            if (!success) {
-                const hasMagic = MAGIC_WORDS.some(w => `${title} ${f1} ${f3}`.includes(w));
-                let fallback = `1. 【評価できる良い点】\n${title ? `「${title}」というテーマ設定ができており、自分の言葉で言語化しようとしている点が素晴らしいです。` : "まずは自分の関心領域を書き出せたことが第一歩です。"}\n\n`;
-                fallback += `2. 【論理・計画の改善ポイント】\n`;
-                if (!f1.includes("？") && !f1.includes("?")) {
-                    fallback += `・リサーチクエスチョンの末尾を「〜はなぜ〜か？」「〜すると〜はどう変わるか？」と疑問形（？）にすると焦点が明確になります。\n`;
-                }
-                if (hasMagic) {
-                    fallback += `・抽象的な言葉（マジックワード）が含まれているため、「誰の・どこでの・どんな数値や行動」を測るのか1つに絞りましょう。\n`;
-                }
-                if (!f4) {
-                    fallback += `・「④検証・調査方法」が未入力です。第三者が同じ手順で再現できるよう、対象人数・期間・比較条件を書き足しましょう。\n`;
-                } else {
-                    fallback += `・検証方法について、「何と比較すれば仮説が正しいと言えるか（比較対象・基準）」を明記するとさらに説得力が増します。\n`;
-                }
-                fallback += `\n3. 【計画をさらに深めるための質問】\n・この調査・実験を行った結果、「予想と逆のデータ」が出たとしたら、どんな理由が考えられますか？`;
-
-                textEl.textContent = fallback;
-                showToast("入力内容に基づく自動診断を表示しました", "info");
+            const missing = fields.filter(field => !field.value).map(field => field.label);
+            const allText = fields.map(field => field.value).join(" ");
+            const abstractWords = MAGIC_WORDS.filter(word => allText.includes(word));
+            const lines = [`入力済み：${fields.length - missing.length} / ${fields.length}項目`];
+            if (missing.length) {
+                lines.push("未入力の項目", ...missing.map(label => `・${label}`));
             }
-
-            btn.disabled = false;
-            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i>AIに良い点・改善点を聞く`;
+            if (abstractWords.length) {
+                lines.push(`具体化したい言葉：${abstractWords.join("、")}`, "誰・何を対象にし、何を比べるかを具体的に書きましょう。");
+            }
+            if (sessionState.researchType === "hypothesis" && fields[1].value && !/[？?]/.test(fields[1].value)) {
+                lines.push("研究の問いは「〜はなぜか？」など、確かめたいことが伝わる疑問文にしましょう。");
+            }
+            document.getElementById('plan-check-text').textContent = lines.join("\n");
+            document.getElementById('plan-check-box').classList.remove('hidden');
         }
 
         // ------------------------------------------
