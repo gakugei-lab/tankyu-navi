@@ -185,7 +185,7 @@
                 </button>
                 <button onclick="switchStudentTab('deliverable')" id="stab-deliverable" class="stab-btn py-2.5 px-2.5 rounded-2xl text-xs font-bold text-slate-500 bg-white/50 border-2 border-transparent hover:border-cyan-200 hover:text-cyan-800 hover:bg-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition">
                     <i class="fa-solid fa-file-lines text-amber-500"></i>
-                    <span>④成果物ナビ＆添削</span>
+                    <span>④成果物ガイド＆提出前チェック</span>
                 </button>
             </div>
 
@@ -262,9 +262,9 @@
                             <button type="button" onclick="copyPlanPrompt()" class="min-h-11 rounded-xl border border-cyan-300 bg-white px-3 text-sm font-bold text-cyan-900">相談文をコピー</button>
                             <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-xl border border-cyan-300 bg-white px-3 text-sm font-bold text-cyan-900">Geminiを開く ↗</a>
                         </div>
-                        <details id="plan-prompt-preview" class="hidden text-sm text-slate-700">
-                            <summary class="cursor-pointer py-2">コピーする相談文</summary>
-                            <textarea id="plan-generated-prompt" aria-label="生成AIに貼り付ける相談文" rows="6" readonly class="w-full rounded-xl border border-slate-300 bg-white p-2 text-base"></textarea>
+                        <details id="plan-prompt-preview" ontoggle="refreshPlanPromptPreview()" class="text-sm text-slate-700">
+                            <summary class="cursor-pointer py-2">相談文を確認</summary>
+                            <textarea id="plan-generated-prompt" aria-label="生成AIに貼り付ける相談文" rows="5" readonly class="w-full rounded-xl border border-slate-300 bg-white p-2 text-base"></textarea>
                         </details>
                     </div>
                     <details id="plan-guide" class="space-y-2 text-sm text-slate-700">
@@ -324,59 +324,33 @@
                 <div id="rubric-items-container" class="space-y-2.5"></div>
             </div>
 
-            <!-- タブ④：最終成果物作成ナビ（まとめ / ポスター / レポート ＋ 添付AIチェック） -->
-            <div id="scontent-deliverable" class="p-5 sm:p-6 space-y-5 hidden">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                    <div>
-                        <span id="deliv-nav-badge" class="text-xs font-extrabold bg-cyan-100 text-cyan-800 px-2.5 py-0.5 rounded-full">選択中：ポスター</span>
-                        <h3 id="deliv-nav-title" class="text-base font-extrabold text-slate-900 mt-1">成果物作成ガイド＆AI資料添削</h3>
-                    </div>
-                    <span class="text-xs font-bold text-slate-500">提出〆切：2月16日</span>
+            <!-- タブ④：成果物ガイド＆提出前チェック -->
+            <div id="scontent-deliverable" class="p-3 sm:p-6 space-y-3 hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="deliv-nav-badge" class="rounded-full bg-cyan-100 px-2.5 py-0.5 text-xs font-bold text-cyan-800">選択中：ポスター</span>
+                    <span class="text-xs font-bold text-slate-600">提出締切：2月16日</span>
                 </div>
-
-                <!-- 成果物ファイル添付（JPEG/PNG/PDF）によるAIフィードバック機能 -->
-                <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] font-extrabold bg-emerald-200/80 text-emerald-950 px-2.5 py-0.5 rounded-full">📎 単発資料チェック機能</span>
-                            <h4 class="text-sm font-extrabold text-slate-900 mt-1">作成した成果物（画像・PDF）のAI仕上がり診断</h4>
-                            <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                                ポスターやスライド、まとめシートを<strong>JPEG / PNG画像</strong>または<strong>PDF形式</strong>で添付すると、構成・図表バランス・論理の伝わりやすさについて「良い点・改善点」を返します。（※PowerPointの場合は「名前を付けて保存」からPDFまたはJPEGに書き出して添付してください）
-                            </p>
+                <div class="space-y-4 rounded-2xl border-2 border-cyan-100 bg-slate-50 p-4 sm:p-5">
+                    <section class="space-y-2" aria-labelledby="deliv-check-heading">
+                        <h3 id="deliv-check-heading" class="text-sm font-extrabold text-slate-900">提出前チェック</h3>
+                        <div id="deliv-priority-checks" class="space-y-2"></div>
+                    </section>
+                    <details id="deliv-guide" class="text-sm text-slate-700">
+                        <summary class="cursor-pointer py-2">詳しい作成ガイド</summary>
+                        <div id="deliv-nav-content" class="space-y-2"></div>
+                    </details>
+                    <div class="space-y-2 border-t border-slate-200 pt-3">
+                        <p class="text-sm text-slate-700">相談文をコピーし、Geminiで画像・PDFを添付してから貼り付けます。</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="copyDeliverablePrompt()" class="min-h-11 rounded-xl bg-cyan-800 px-3 text-sm font-bold text-white">相談文をコピー</button>
+                            <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-xl border border-cyan-300 bg-white px-3 text-sm font-bold text-cyan-900">Geminiを開く ↗</a>
                         </div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                        <label class="flex-grow cursor-pointer bg-white hover:bg-emerald-50/60 border-2 border-dashed border-emerald-300 rounded-xl px-4 py-3 text-center transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-file-arrow-up text-emerald-600 text-base"></i>
-                            <span id="deliv-file-label" class="text-xs font-bold text-slate-700 truncate">画像 (JPEG/PNG) または PDF を選択</span>
-                            <input type="file" id="deliv-file-input" accept="image/jpeg,image/png,image/webp,application/pdf" onchange="handleDeliverableFileSelect(event)" class="hidden">
-                        </label>
-                        <button type="button" id="btn-ai-deliv-check" onclick="analyzeDeliverableFileWithAI()" class="pop-btn bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs font-extrabold px-4 py-3 rounded-xl transition flex items-center justify-center gap-1.5 shrink-0">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span>添付資料をチェック</span>
-                        </button>
-                    </div>
-
-                    <!-- 添付プレビュー＆AI診断結果表示エリア -->
-                    <div id="deliv-preview-wrap" class="hidden pt-1">
-                        <img id="deliv-image-preview" class="max-h-48 rounded-xl border border-emerald-200 mx-auto object-contain hidden" alt="添付資料プレビュー">
-                        <div id="deliv-pdf-badge" class="hidden bg-white border border-emerald-200 rounded-xl p-2.5 text-xs font-bold text-rose-700 flex items-center gap-2">
-                            <i class="fa-solid fa-file-pdf text-lg"></i>
-                            <span id="deliv-pdf-name">document.pdf</span>
-                        </div>
-                    </div>
-
-                    <div id="deliv-ai-feedback-box" class="hidden bg-white border border-emerald-200 rounded-xl p-4 space-y-2 shadow-2xs">
-                        <div class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5 border-b border-emerald-100 pb-1.5">
-                            <i class="fa-solid fa-robot text-teal-600"></i>
-                            <span>AIメンターからの成果物フィードバック（良い点・改善点）</span>
-                        </div>
-                        <div id="deliv-ai-feedback-text" class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed font-medium pt-1"></div>
+                        <details id="deliv-prompt-preview" class="text-sm text-slate-700">
+                            <summary class="cursor-pointer py-2">相談文を確認</summary>
+                            <textarea id="deliv-generated-prompt" aria-label="Geminiに貼り付ける相談文" rows="5" readonly class="w-full rounded-xl border border-slate-300 bg-white p-2 text-base"></textarea>
+                        </details>
                     </div>
                 </div>
-
-                <div id="deliv-nav-content" class="space-y-4"></div>
             </div>
         </div>
 
@@ -417,6 +391,24 @@
             summary: { label: "課題研究のまとめ", diff: "難易度:低" },
             poster: { label: "ポスター", diff: "難易度:中" },
             report: { label: "論文レポート", diff: "難易度:高" }
+        };
+
+        const DELIVERABLE_PRIORITY_CHECKS = {
+            summary: [
+                "研究した理由と意義が伝わる",
+                "取り組んだことと、分かったことを具体的に書いた",
+                "自分の振り返りと今後の課題を書いた"
+            ],
+            poster: [
+                "問い・結果・考察を見出しで区別した",
+                "図表に見出しを付け、必要な単位や出典を示した",
+                "離れた場所からも文字と図表が読める"
+            ],
+            report: [
+                "要旨を読むと、問い・方法・主な結果が分かる",
+                "結果と考察を分け、結論で問いに答えている",
+                "本文の引用と参考文献一覧が対応している"
+            ]
         };
 
         const MAGIC_WORD_HINTS = {
@@ -480,7 +472,7 @@
 
         let currentHelperScene = 'theme';
         let helperSelections = {};
-        let selectedDeliverableFile = null;
+        const deliverableChecks = { summary: new Set(), poster: new Set(), report: new Set() };
 
         // 初期化処理（Google Sites等のiframe埋め込みでも確実に発火させる）
         function bootPortalApp() {
@@ -645,16 +637,12 @@
             document.getElementById('plan-guide').open = false;
             const planPreview = document.getElementById('plan-prompt-preview');
             planPreview.open = false;
-            planPreview.classList.add('hidden');
             document.getElementById('plan-generated-prompt').value = "";
 
             // タブ④リセット
-            selectedDeliverableFile = null;
-            const fileInput = document.getElementById('deliv-file-input');
-            if (fileInput) fileInput.value = '';
-            document.getElementById('deliv-file-label').textContent = '画像 (JPEG/PNG) または PDF を選択';
-            document.getElementById('deliv-preview-wrap').classList.add('hidden');
-            document.getElementById('deliv-ai-feedback-box').classList.add('hidden');
+            Object.values(deliverableChecks).forEach(checks => checks.clear());
+            document.getElementById('deliv-guide').open = false;
+            document.getElementById('deliv-prompt-preview').open = false;
 
             onQuickConfigChange();
             switchStudentTab('helper');
@@ -1149,6 +1137,7 @@
         // ------------------------------------------
         function checkMagicWords() {
             document.getElementById('plan-check-box').classList.add('hidden');
+            refreshPlanPromptPreview();
             const allText = [
                 document.getElementById('plan-title').value,
                 document.getElementById('plan-f1').value,
@@ -1188,17 +1177,9 @@
             return { rType, fields };
         }
 
-        async function copyPlanPrompt() {
-            const { rType, fields } = readResearchPlan();
-            if (!fields.some(field => field.value)) {
-                showToast("研究計画を少し入力してからコピーしてください", "warning");
-                return;
-            }
-
+        function buildPlanPrompt({ rType, fields }) {
             const plan = fields.map(({ label, value }) => `【${label}】${value || "（未入力）"}`).join("\n");
-            const preview = document.getElementById('plan-prompt-preview');
-            const textarea = document.getElementById('plan-generated-prompt');
-            textarea.value = `あなたは高校の探究学習を支援するメンターです。以下の研究計画を、研究タイプに合った観点で確認してください。生徒が自分で修正できるように助言し、計画の代筆はしないでください。
+            return `あなたは高校の探究学習を支援するメンターです。以下の研究計画を、研究タイプに合った観点で確認してください。生徒が自分で修正できるように助言し、計画の代筆はしないでください。
 
 【研究タイプ】${rType.label}
 ${plan}
@@ -1209,11 +1190,30 @@ ${plan}
 3. 考えを深める質問：生徒が次に考える問いを1〜2個挙げる。
 未入力の事項や不明な条件は推測で補わず、確認する質問にしてください。`;
 
+        }
+
+        function refreshPlanPromptPreview() {
+            if (!document.getElementById('plan-prompt-preview').open) return;
+            const plan = readResearchPlan();
+            document.getElementById('plan-generated-prompt').value = plan.fields.some(field => field.value)
+                ? buildPlanPrompt(plan)
+                : "研究計画を入力すると、ここに相談文が表示されます。";
+        }
+
+        async function copyPlanPrompt() {
+            const plan = readResearchPlan();
+            if (!plan.fields.some(field => field.value)) {
+                showToast("研究計画を少し入力してからコピーしてください", "warning");
+                return;
+            }
+
+            const preview = document.getElementById('plan-prompt-preview');
+            const textarea = document.getElementById('plan-generated-prompt');
+            textarea.value = buildPlanPrompt(plan);
             try {
                 await navigator.clipboard.writeText(textarea.value);
                 showToast("相談文をコピーしました。生成AIを開いて貼り付けてください", "success");
             } catch {
-                preview.classList.remove('hidden');
                 preview.open = true;
                 textarea.focus();
                 textarea.select();
@@ -1330,137 +1330,46 @@ ${plan}
         }
 
         // ------------------------------------------
-        // 6. タブ④：最終成果物作成ナビ＆添付AI添削
+        // 6. タブ④：成果物ガイド＆提出前チェック
         // ------------------------------------------
-        function handleDeliverableFileSelect(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const maxBytes = 8 * 1024 * 1024;
-            if (file.size > maxBytes) {
-                showToast("ファイルサイズが大きすぎます（8MB以下の画像またはPDFを選択してください）", "warning");
-                event.target.value = "";
-                return;
+        async function copyDeliverablePrompt() {
+            const textarea = document.getElementById('deliv-generated-prompt');
+            try {
+                await navigator.clipboard.writeText(textarea.value);
+                showToast("コピーしました。Geminiで資料を添付し、相談文を貼り付けてください", "success");
+            } catch {
+                document.getElementById('deliv-prompt-preview').open = true;
+                textarea.focus();
+                textarea.select();
+                showToast("相談文を表示しました。端末のコピー操作を使ってください", "warning");
             }
-
-            document.getElementById('deliv-file-label').textContent = file.name;
-            const previewWrap = document.getElementById('deliv-preview-wrap');
-            const imgPrev = document.getElementById('deliv-image-preview');
-            const pdfBadge = document.getElementById('deliv-pdf-badge');
-            const pdfName = document.getElementById('deliv-pdf-name');
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const dataUrl = e.target.result;
-                const base64Data = dataUrl.split(',')[1];
-                selectedDeliverableFile = {
-                    name: file.name,
-                    mimeType: file.type,
-                    base64: base64Data
-                };
-
-                previewWrap.classList.remove('hidden');
-                if (file.type.startsWith('image/')) {
-                    imgPrev.src = dataUrl;
-                    imgPrev.classList.remove('hidden');
-                    pdfBadge.classList.add('hidden');
-                } else {
-                    imgPrev.classList.add('hidden');
-                    pdfBadge.classList.remove('hidden');
-                    pdfName.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
-                }
-                showToast("資料を読み込みました。「添付資料をチェック」を押してください", "success");
-            };
-            reader.readAsDataURL(file);
-        }
-
-        async function analyzeDeliverableFileWithAI() {
-            if (!selectedDeliverableFile) {
-                showToast("先に画像（JPEG/PNG）またはPDFファイルを選択してください", "warning");
-                return;
-            }
-
-            const btn = document.getElementById('btn-ai-deliv-check');
-            const fbBox = document.getElementById('deliv-ai-feedback-box');
-            const fbText = document.getElementById('deliv-ai-feedback-text');
-
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>解析中...`;
-            fbBox.classList.remove('hidden');
-            fbText.innerHTML = `<span class="text-teal-700 font-bold">添付された資料（${selectedDeliverableFile.name}）の構成・視覚的わかりやすさ・論理展開をチェックしています...</span>`;
-
-            const dKey = sessionState.deliverable || 'poster';
-            const delivLabel = DELIVERABLES[dKey]?.label || "成果物";
-            const rTypeLabel = RESEARCH_TYPES[sessionState.researchType]?.label || "課題研究";
-
-            const prompt = `あなたは岡山学芸館高校の課題研究を指導するメンターです。生徒が作成した「${delivLabel}（研究タイプ：${rTypeLabel}）」の資料（画像またはPDF）を確認し、ハンドブックの評価基準（タイトルと内容の一致、先行研究と意義、結果と考察の分離、図表と文章のバランス1:1、引用文献・謝辞の記載）に基づいてフィードバックしてください。
-※生徒の文章をAIが書き直すのではなく、生徒自身が修正できるように助言してください。
-
-以下の3つの項目で分かりやすく（合計500文字程度で）回答してください：
-1. 【この資料の良い点】（レイアウト、図表の使い方、論理構成などで評価できる点）
-2. 【改善するとさらに良くなる点】（文字量、結果と考察の区別、根拠の示し方、引用元記載などの具体的な改善提案）
-3. 【提出・発表前の最終確認チェック】`;
-
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            const payload = {
-                contents: [
-                    {
-                        role: "user",
-                        parts: [
-                            { text: prompt },
-                            {
-                                inlineData: {
-                                    mimeType: selectedDeliverableFile.mimeType,
-                                    data: selectedDeliverableFile.base64
-                                }
-                            }
-                        ]
-                    }
-                ]
-            };
-
-            let success = false;
-            let delay = 1000;
-            for (let attempt = 0; attempt < 3; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    const result = await response.json();
-                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (text) {
-                        fbText.textContent = text.trim();
-                        success = true;
-                        showToast("添付資料のAIチェックが完了しました！", "success");
-                        break;
-                    }
-                } catch (e) {
-                    if (attempt < 2) {
-                        await new Promise(r => setTimeout(r, delay));
-                        delay *= 2;
-                    }
-                }
-            }
-
-            if (!success) {
-                fbText.innerHTML = `<span class="text-rose-600 font-bold">現在このブラウザ環境からは直接ファイル解析APIへの接続が制限されています。</span><br>下の「${delivLabel} 作成ガイド＆チェックリスト」の各項目を1つずつ確認するか、学校のGoogleアカウントで開いたGeminiにこのファイルを直接ドラッグ＆ドロップしてチェックを依頼してください！`;
-                showToast("チェックリストと併せてご確認ください", "warning");
-            }
-
-            btn.disabled = false;
-            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>添付資料をチェック</span>`;
         }
 
         function renderDeliverableNav() {
             const dKey = sessionState.deliverable || 'poster';
             const deliv = DELIVERABLES[dKey];
-            document.getElementById('deliv-nav-badge').textContent = `選択中：${deliv.label}（${deliv.diff}）`;
-            document.getElementById('deliv-nav-title').textContent = `${deliv.label} 作成ガイド＆チェックリスト`;
+            const researchType = RESEARCH_TYPES[sessionState.researchType].label;
+            const checklist = DELIVERABLE_PRIORITY_CHECKS[dKey];
+            const checklistBox = document.getElementById('deliv-priority-checks');
+            document.getElementById('deliv-nav-badge').textContent = `選択中：${deliv.label}`;
+            checklistBox.innerHTML = checklist.map((item, index) => `
+                <label class="flex min-h-11 items-start gap-2 rounded-xl border border-slate-200 bg-white p-2.5">
+                    <input type="checkbox" class="mt-1 text-cyan-700" ${deliverableChecks[dKey].has(index) ? 'checked' : ''}>
+                    <span class="text-sm text-slate-800">${item}</span>
+                </label>
+            `).join('');
+            checklistBox.querySelectorAll('input').forEach((checkbox, index) => {
+                checkbox.addEventListener('change', () => {
+                    if (checkbox.checked) deliverableChecks[dKey].add(index);
+                    else deliverableChecks[dKey].delete(index);
+                });
+            });
+            const criteria = checklist.map(item => `・${item}`).join("\n");
+            document.getElementById('deliv-generated-prompt').value = `あなたは高校の探究学習を支援するメンターです。添付した「${deliv.label}」（研究タイプ：${researchType}）について、次の観点で助言してください。
+
+${criteria}
+
+まず具体的な良い点を1つ、次に優先して直す点を2つ挙げてください。直す点は、資料のどの箇所をどう見直せばよいか分かるように書いてください。資料の代筆はせず、読めない箇所や判断できない内容は推測しないでください。資料が添付されていなければ、添付を求めてください。`;
 
             const guides = {
                 summary: `
@@ -1468,7 +1377,7 @@ ${plan}
                         <strong>【作成ルール】</strong>グループ研究であっても<strong>個人で1枚</strong>作成します。大学入試の面接で「高校時代に頑張ったこと」を問われた際の強力な資料になります。
                     </div>
                     <div class="space-y-2">
-                        <div class="text-xs font-bold text-slate-800">必須の6項目チェックリスト（Wordテンプレート準拠）</div>
+                        <div class="text-xs font-bold text-slate-800">作成のポイント（Wordテンプレート準拠）</div>
                         ${[
                             "① タイトル：どのような研究テーマに取り組んだかを一文で表しているか",
                             "② 研究に取り組んだ理由：自身の興味・関心やきっかけが具体的に書かれているか",
@@ -1477,10 +1386,7 @@ ${plan}
                             "⑤ 振り返りと今後の展望：課題研究を通じて今後学びたいことや発展性を記述したか",
                             "⑥ 引用・参考文献：Wikipediaや個人ブログではなく、公的機関・論文・書籍を正しく記載したか"
                         ].map(item => `
-                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                                <input type="checkbox" class="mt-0.5 rounded text-cyan-600">
-                                <span class="text-xs text-slate-700">${item}</span>
-                            </label>
+                            <p class="rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-700">${item}</p>
                         `).join('')}
                     </div>
                 `,
@@ -1489,7 +1395,7 @@ ${plan}
                         <strong>【作成ルール】</strong>グループ研究の場合は<strong>班で1枚</strong>作成します。年内入試の提出資料としても活用できます。
                     </div>
                     <div class="space-y-2">
-                        <div class="text-xs font-bold text-slate-800">ポスター品質チェックリスト（ハンドブックP.16準拠）</div>
+                        <div class="text-xs font-bold text-slate-800">作成のポイント（ハンドブックP.16準拠）</div>
                         ${[
                             "サイズ設定：指定されたポスターサイズ（幅・高さ）にスライド設定を合わせたか",
                             "文字と図表の比率：文章ばかりにならず『図表・写真：文章 ＝ 1：1』のバランスになっているか",
@@ -1498,10 +1404,7 @@ ${plan}
                             "結果と考察の分離：『結果』には客観的事実のみを書き、『考察』で理由や今後の展望を述べているか",
                             "引用文献・謝辞：参考にした文献や協力してくださった団体・個人への謝辞を記載したか"
                         ].map(item => `
-                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                                <input type="checkbox" class="mt-0.5 rounded text-cyan-600">
-                                <span class="text-xs text-slate-700">${item}</span>
-                            </label>
+                            <p class="rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-700">${item}</p>
                         `).join('')}
                     </div>
                 `,
@@ -1510,7 +1413,7 @@ ${plan}
                         <strong>【作成ルール】</strong>グループ研究の場合は<strong>班で1本</strong>作成します。ゼミ代表の優秀レポートは『研究成果集』という冊子に収録されます。
                     </div>
                     <div class="space-y-2">
-                        <div class="text-xs font-bold text-slate-800">学術レポート構成チェックリスト（ハンドブックP.18〜19準拠）</div>
+                        <div class="text-xs font-bold text-slate-800">作成のポイント（ハンドブックP.18〜19準拠）</div>
                         ${[
                             "要旨：序論・方法・結果・考察・結論の要点を簡潔につなぎ、全体像が分かるようにまとめたか",
                             "序論：現状・RQ・先行研究・研究の意義・仮説とその根拠が論理的に並んでいるか",
@@ -1519,10 +1422,7 @@ ${plan}
                             "考察と結論：結論には文中で述べていない新しい考えを書かず、RQへの答えを簡潔に示したか",
                             "参考文献（バンクーバー方式）：本文中の参照順に[1][2]...と番号を振り、公的・学術文献のみ使用したか"
                         ].map(item => `
-                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                                <input type="checkbox" class="mt-0.5 rounded text-cyan-600">
-                                <span class="text-xs text-slate-700">${item}</span>
-                            </label>
+                            <p class="rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-700">${item}</p>
                         `).join('')}
                     </div>
                 `
