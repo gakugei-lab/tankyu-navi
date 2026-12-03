@@ -94,6 +94,16 @@
         </div>
     </div>
 
+    <dialog id="workspace-confirm-dialog" aria-labelledby="workspace-confirm-message" class="m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-2xl border border-cyan-200 bg-white p-5 text-slate-900 shadow-xl backdrop:bg-slate-900/60">
+        <form method="dialog" class="space-y-4">
+            <p id="workspace-confirm-message" class="text-sm font-bold leading-relaxed"></p>
+            <div class="flex flex-wrap justify-end gap-2">
+                <button type="submit" value="cancel" autofocus class="min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-bold">キャンセル</button>
+                <button type="submit" value="confirm" class="min-h-11 rounded-xl bg-cyan-800 px-4 text-sm font-bold text-white">続ける</button>
+            </div>
+        </form>
+    </dialog>
+
     <!-- メインコンテンツ領域 -->
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 fade-in">
 
@@ -543,10 +553,20 @@
         }
 
         // クイック設定バー変更時のUI一括連動
-        function changeResearchType(select) {
+        function confirmWorkspaceChange(message) {
+            const dialog = document.getElementById('workspace-confirm-dialog');
+            document.getElementById('workspace-confirm-message').textContent = message;
+            dialog.returnValue = "";
+            return new Promise(resolve => {
+                dialog.addEventListener('close', () => resolve(dialog.returnValue === "confirm"), { once: true });
+                dialog.showModal();
+            });
+        }
+
+        async function changeResearchType(select) {
             if (select.value !== sessionState.researchType &&
                 readResearchPlan().fields.some(field => field.value) &&
-                !window.confirm("入力内容は保持されますが、研究計画の項目名と入力例が変わります。研究タイプを変更しますか？")) {
+                !await confirmWorkspaceChange("入力内容は保持されますが、研究計画の項目名と入力例が変わります。研究タイプを変更しますか？")) {
                 select.value = sessionState.researchType;
                 return;
             }
@@ -1006,13 +1026,13 @@
         }
 
         // 初見ユーザー向け：全体サンプル自動入力
-        function loadSampleWorkspace() {
+        async function loadSampleWorkspace() {
             const planEntered = readResearchPlan().fields.some(field => field.value);
             const memoEntered = Object.values(helperSelections).some(memo => memo.in1.trim() || memo.in2.trim());
             const evaluated = Object.values(sessionState.rubricScores).some(scores => scores.some(score => score !== null));
             const checked = Object.values(deliverableChecks).some(checks => checks.size > 0);
             if ((planEntered || memoEntered || evaluated || checked) &&
-                !window.confirm("サンプルを入れると、研究タイプ・成果物の選択や、入力済みのメモ・自己評価の一部が変わります。続けますか？")) return;
+                !await confirmWorkspaceChange("サンプルを入れると、研究タイプ・成果物の選択や、入力済みのメモ・自己評価の一部が変わります。続けますか？")) return;
             document.getElementById('quick-research-type').value = 'produce';
             document.getElementById('quick-deliverable').value = 'poster';
             onQuickConfigChange();
@@ -1032,10 +1052,10 @@
         }
 
         // タブ①：現在のシーンに応じたサンプル記入例を自動入力
-        function fillHelperSceneSample(notify = true) {
+        async function fillHelperSceneSample(notify = true) {
             const memo = helperSelections[currentHelperScene];
             if (notify && (memo.in1.trim() || memo.in2.trim()) &&
-                !window.confirm("この相談メモを記入例で上書きしますか？")) return;
+                !await confirmWorkspaceChange("この相談メモを記入例で上書きしますか？")) return;
             const sceneSamples = {
                 theme: {
                     in1: "地元の商店街に高校生が放課後ほとんど立ち寄らないこと。飲食店はあるのに素通りされている。",
@@ -1084,9 +1104,9 @@
         }
 
         // タブ②：研究タイプに応じた計画サンプル記入例を自動入力
-        function fillPlanSample(notify = true) {
+        async function fillPlanSample(notify = true) {
             if (notify && readResearchPlan().fields.some(field => field.value) &&
-                !window.confirm("入力した研究計画を記入例で上書きしますか？")) return;
+                !await confirmWorkspaceChange("入力した研究計画を記入例で上書きしますか？")) return;
             const type = sessionState.researchType;
             const planSamples = {
                 hypothesis: {
