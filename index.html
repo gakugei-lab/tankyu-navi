@@ -67,7 +67,7 @@
                 </button>
                 <button type="button" onclick="confirmResetWorkspace()" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5" title="入力中のメモや選択をすべて初期状態に戻します">
                     <i class="fa-solid fa-rotate-left"></i>
-                    <span class="hidden sm:inline">入力リセット</span>
+                    <span class="sr-only sm:not-sr-only">入力リセット</span>
                 </button>
             </div>
         </div>
@@ -99,29 +99,26 @@
 
         <!-- 1. 年間シラバス時期（フェーズ）リマインドバー（最上段・カレンダー自動連動） -->
         <div class="rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-amber-100 via-yellow-50 to-orange-100 border-2 border-amber-400 shadow-md">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-amber-300/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
                     <span id="phase-badge" class="text-xs font-extrabold bg-rose-600 text-white px-3 py-1 rounded-full shadow-2xs">時期判定中...</span>
                     <h2 id="phase-title" class="text-sm sm:text-base font-extrabold text-amber-950">現在のシラバス時期を読み込んでいます</h2>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
+            </div>
+            <p id="phase-milestone" class="mt-2 text-xs font-bold text-amber-950"></p>
+            <details id="phase-guide" class="mt-1 space-y-2 text-sm text-amber-950">
+                <summary class="cursor-pointer py-2">時期の詳しい案内・切り替え</summary>
+                <div class="flex flex-wrap items-center gap-2">
                     <label for="phase-selector" class="text-[11px] font-extrabold text-amber-900">時期切替：</label>
-                    <select id="phase-selector" onchange="changePhase(this.value)" class="rounded-xl border-2 border-amber-400 bg-white px-3 py-1.5 text-xs font-extrabold text-amber-950 focus:border-rose-500 focus:outline-none shadow-2xs">
+                    <select id="phase-selector" onchange="changePhase(this.value)" class="w-full sm:w-auto min-w-0 max-w-full rounded-xl border-2 border-amber-400 bg-white px-3 py-1.5 text-xs font-extrabold text-amber-950 focus:border-rose-500 focus:outline-none shadow-2xs">
                         <option value="1">Phase 1（4月〜6月）課題設定・研究計画</option>
                         <option value="2">Phase 2（7月〜9月）調査・実験・中間報告①</option>
                         <option value="3">Phase 3（10月〜12月）分析深化・中間報告②</option>
                         <option value="4">Phase 4（1月〜2月）校内報告会・最終成果物提出</option>
                     </select>
                 </div>
-            </div>
-            <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <div id="phase-milestone" class="font-extrabold text-rose-900 bg-rose-100 border border-rose-300 px-3 py-1.5 rounded-xl shrink-0">
-                    <i class="fa-solid fa-flag-checkered mr-1 text-rose-600"></i>重要マイルストーン確認中...
-                </div>
-                <p id="phase-advice" class="text-amber-950 font-bold leading-relaxed">
-                    カレンダーの日付に合わせて現在の推奨アクションを表示します。
-                </p>
-            </div>
+                <p id="phase-advice" class="text-xs leading-relaxed"></p>
+            </details>
         </div>
 
         <!-- 2. 単発利用クイック設定バー（ログイン・名前入力不要／選ぶだけで下のナビが連動） -->
@@ -139,7 +136,7 @@
                         <label for="quick-research-type" class="block text-[10px] font-extrabold text-cyan-800 mb-1">
                             <i class="fa-solid fa-flask mr-1"></i>① 研究タイプ（進め方の型）
                         </label>
-                        <select id="quick-research-type" onchange="onQuickConfigChange()" class="w-full rounded-xl border border-cyan-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 focus:border-cyan-600 focus:outline-none">
+                        <select id="quick-research-type" onchange="changeResearchType(this)" class="w-full rounded-xl border border-cyan-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 focus:border-cyan-600 focus:outline-none">
                             <option value="hypothesis">仮説検証型（問い→仮説→実験・調査）</option>
                             <option value="produce">プロデュース型（ニーズ調査→企画・試作）</option>
                             <option value="review">レビュー型（先行研究比較→ギャップ発見）</option>
@@ -173,19 +170,19 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 border-b-2 border-cyan-100 bg-cyan-50/70 p-2 gap-2">
                 <button onclick="switchStudentTab('helper')" id="stab-helper" class="stab-btn py-2.5 px-2.5 rounded-2xl text-xs font-extrabold text-cyan-950 bg-white border-2 border-cyan-500 shadow-md ring-2 ring-cyan-500/20 flex flex-col sm:flex-row items-center justify-center gap-1.5 transition">
                     <i class="fa-solid fa-robot text-teal-600"></i>
-                    <span>①AI壁打ちおたすけ</span>
+                    <span>①相談する</span>
                 </button>
                 <button onclick="switchStudentTab('plan')" id="stab-plan" class="stab-btn py-2.5 px-2.5 rounded-2xl text-xs font-bold text-slate-500 bg-white/50 border-2 border-transparent hover:border-cyan-200 hover:text-cyan-800 hover:bg-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition">
                     <i class="fa-solid fa-pen-ruler text-sky-500"></i>
-                    <span>②研究計画＆診断</span>
+                    <span>②計画を書く</span>
                 </button>
                 <button onclick="switchStudentTab('rubric')" id="stab-rubric" class="stab-btn py-2.5 px-2.5 rounded-2xl text-xs font-bold text-slate-500 bg-white/50 border-2 border-transparent hover:border-cyan-200 hover:text-cyan-800 hover:bg-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition">
                     <i class="fa-solid fa-list-check text-emerald-500"></i>
-                    <span>③評価軸チェック</span>
+                    <span>③自己評価する</span>
                 </button>
                 <button onclick="switchStudentTab('deliverable')" id="stab-deliverable" class="stab-btn py-2.5 px-2.5 rounded-2xl text-xs font-bold text-slate-500 bg-white/50 border-2 border-transparent hover:border-cyan-200 hover:text-cyan-800 hover:bg-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition">
                     <i class="fa-solid fa-file-lines text-amber-500"></i>
-                    <span>④成果物ガイド＆提出前チェック</span>
+                    <span>④提出前に確認する</span>
                 </button>
             </div>
 
@@ -257,6 +254,8 @@
                         </section>
                     </div>
                     <div class="space-y-2 border-t border-slate-200 pt-3">
+                        <button type="button" onclick="downloadPlanMemo()" class="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800">計画メモを書き出す</button>
+                        <p class="text-sm text-slate-700">ページを閉じる前に、計画メモを保存できます。</p>
                         <p class="text-sm text-slate-700">AIに相談するときは、相談文をコピーして貼り付けます。</p>
                         <div class="flex flex-wrap gap-2">
                             <button type="button" onclick="copyPlanPrompt()" class="min-h-11 rounded-xl border border-cyan-300 bg-white px-3 text-sm font-bold text-cyan-900">相談文をコピー</button>
@@ -301,11 +300,11 @@
                     <div>
                         <span class="text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">ハンドブックP.6準拠</span>
                         <h3 class="text-base font-extrabold text-slate-900 mt-1">校内課題研究報告会 評価軸セルフ診断</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">0（不可）・1（可）・2（良）・3（優）で自己採点すると、優先改善ポイントが自動抽出されます。</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">各項目を0（不可）〜3（優）で評価します。</p>
                     </div>
                     <div class="bg-cyan-50 border-2 border-cyan-200 px-3.5 py-2 rounded-2xl text-right shrink-0">
-                        <div class="text-[10px] font-bold text-cyan-700">現在の自己採点合計</div>
-                        <div class="text-lg font-extrabold text-cyan-950"><span id="rubric-total-score">0</span><span class="text-xs font-bold text-slate-500 ml-0.5">/ 30点</span></div>
+                        <div id="rubric-progress" class="text-xs font-bold text-cyan-800" aria-live="polite">評価済み 0 / 10</div>
+                        <div class="text-lg font-extrabold text-cyan-950"><span id="rubric-total-score">合計 ―</span></div>
                     </div>
                 </div>
 
@@ -334,6 +333,7 @@
                     <section class="space-y-2" aria-labelledby="deliv-check-heading">
                         <h3 id="deliv-check-heading" class="text-sm font-extrabold text-slate-900">提出前チェック</h3>
                         <div id="deliv-priority-checks" class="space-y-2"></div>
+                        <p class="text-sm text-slate-700">提出は先生が指定した方法で行ってください。</p>
                     </section>
                     <details id="deliv-guide" class="text-sm text-slate-700">
                         <summary class="cursor-pointer py-2">詳しい作成ガイド</summary>
@@ -438,26 +438,26 @@
             "1": {
                 badge: "Phase 1（4月〜6月）",
                 title: "テーマ設定・先行研究調査・研究計画書の完成",
-                milestone: "重要マイルストーン：6月下旬 研究計画書の提出・ゼミ承認",
+                milestone: "今の目標：6月下旬 研究計画書の提出・ゼミ承認",
                 advice: "マジックワード（「活性化」「SDGs」など）を避け、「顔の見える誰の・どんな行動を変えたいか」を絞り込み、先行研究を2本以上読んで問い(RQ)を確定させましょう。"
             },
             "2": {
                 badge: "Phase 2（7月〜9月）",
                 title: "調査・実験・試作と中間報告①",
-                milestone: "重要マイルストーン：9月中旬 中間報告会①（研究計画と予備調査の発表）",
+                milestone: "今の目標：9月中旬 中間報告会①（研究計画と予備調査の発表）",
                 advice: "計画倒れを防ぐため、まずは小規模な予備調査やプロトタイプ試作を動かし、客観的データを集めましょう。外部連絡の前には必ず先生の確認を受けてください。"
             },
             "3": {
                 badge: "Phase 3（10月〜12月）",
                 title: "本調査・データ分析の深化と中間報告②",
-                milestone: "重要マイルストーン：12月中旬 中間報告会②（結果と考察の発表）",
+                milestone: "今の目標：12月中旬 中間報告会②（結果と考察の発表）",
                 advice: "集まった数値やアンケートの「結果（事実）」と「考察（なぜそうなったかの解釈）」を明確に分け、仮説が検証できたかを論理的に整理しましょう。"
             },
             "4": {
                 badge: "Phase 4（1月〜2月）",
                 title: "1月校内報告会・最終成果物（2月16日〆切）の作成",
-                milestone: "重要マイルストーン：1月 校内課題研究報告会 ／ 2月16日 最終成果物提出",
-                advice: "「③評価軸チェック」で30点満点の自己採点を行い、低い項目を優先修正しましょう。図表と文章の比率1:1や引用文献の記載漏れがないか最終確認してください。"
+                milestone: "今の目標：1月 校内課題研究報告会 ／ 2月16日 最終成果物提出",
+                advice: "「③自己評価する」で30点満点の自己採点を行い、低い項目を優先修正しましょう。図表と文章の比率1:1や引用文献の記載漏れがないか最終確認してください。"
             }
         };
 
@@ -467,7 +467,7 @@
         let sessionState = {
             researchType: "hypothesis",
             deliverable: "poster",
-            rubricScores: Array(10).fill(0)
+            rubricScores: {}
         };
 
         let currentHelperScene = 'theme';
@@ -543,6 +543,16 @@
         }
 
         // クイック設定バー変更時のUI一括連動
+        function changeResearchType(select) {
+            if (select.value !== sessionState.researchType &&
+                readResearchPlan().fields.some(field => field.value) &&
+                !window.confirm("入力内容は保持されますが、研究計画の項目名と入力例が変わります。研究タイプを変更しますか？")) {
+                select.value = sessionState.researchType;
+                return;
+            }
+            onQuickConfigChange();
+        }
+
         function onQuickConfigChange() {
             sessionState.researchType = document.getElementById('quick-research-type').value;
             sessionState.deliverable = document.getElementById('quick-deliverable').value;
@@ -571,6 +581,14 @@
             document.getElementById('lbl-plan-f2').textContent = rType.f2;
             document.getElementById('lbl-plan-f3').textContent = rType.f3;
             document.getElementById('lbl-plan-f4').textContent = rType.f4;
+            const planExamples = {
+                hypothesis: ["例：通学時間で朝食の欠食率は変わるか？", "例：通学時間と朝食を扱った調査で分かったこと", "例：通学が長いほど朝食を抜く割合が高いと予想する。その根拠は？", "例：学年をそろえて調査し、通学時間別の欠食率を比べる"],
+                produce: ["例：高校生が商店街の店を知る機会が少ない", "例：生徒への聞き取りで分かった困り事と既存の取組", "例：高校生向けの立ち寄りマップを試作する", "例：配布前後の高校生の来店数を比べる"],
+                review: ["例：公共交通の利用が伸びた都市に共通する条件を比べる", "例：調べた論文や報告書の出典と要点を記す", "例：既存の文献で十分に検討されていない論点を書く", "例：各都市の路線網と利用者数を同じ項目で比較する"]
+            };
+            planExamples[sessionState.researchType].forEach((example, index) => {
+                document.getElementById(`plan-f${index + 1}`).placeholder = example;
+            });
             checkMagicWords();
 
             // タブ①（AIプロンプト）の研究タイプ反映
@@ -618,7 +636,7 @@
             // 選択状態とセッション状態初期化
             sessionState.researchType = 'hypothesis';
             sessionState.deliverable = 'poster';
-            sessionState.rubricScores = Array(10).fill(0);
+            sessionState.rubricScores = {};
             document.getElementById('quick-research-type').value = 'hypothesis';
             document.getElementById('quick-deliverable').value = 'poster';
 
@@ -989,6 +1007,12 @@
 
         // 初見ユーザー向け：全体サンプル自動入力
         function loadSampleWorkspace() {
+            const planEntered = readResearchPlan().fields.some(field => field.value);
+            const memoEntered = Object.values(helperSelections).some(memo => memo.in1.trim() || memo.in2.trim());
+            const evaluated = Object.values(sessionState.rubricScores).some(scores => scores.some(score => score !== null));
+            const checked = Object.values(deliverableChecks).some(checks => checks.size > 0);
+            if ((planEntered || memoEntered || evaluated || checked) &&
+                !window.confirm("サンプルを入れると、研究タイプ・成果物の選択や、入力済みのメモ・自己評価の一部が変わります。続けますか？")) return;
             document.getElementById('quick-research-type').value = 'produce';
             document.getElementById('quick-deliverable').value = 'poster';
             onQuickConfigChange();
@@ -1001,7 +1025,7 @@
             fillPlanSample(false);
 
             // タブ③サンプル自己採点
-            sessionState.rubricScores = [3, 2, 3, 2, 2, 1, 2, 2, 2, 2];
+            sessionState.rubricScores[sessionState.researchType] = [3, 2, 3, 2, 2, 1, 2, 2, 2, 2];
             renderRubricDiagnosis();
 
             showToast("サンプルデータを自動入力しました！各タブを切り替えて動作を試せます", "success");
@@ -1009,6 +1033,9 @@
 
         // タブ①：現在のシーンに応じたサンプル記入例を自動入力
         function fillHelperSceneSample(notify = true) {
+            const memo = helperSelections[currentHelperScene];
+            if (notify && (memo.in1.trim() || memo.in2.trim()) &&
+                !window.confirm("この相談メモを記入例で上書きしますか？")) return;
             const sceneSamples = {
                 theme: {
                     in1: "地元の商店街に高校生が放課後ほとんど立ち寄らないこと。飲食店はあるのに素通りされている。",
@@ -1058,6 +1085,8 @@
 
         // タブ②：研究タイプに応じた計画サンプル記入例を自動入力
         function fillPlanSample(notify = true) {
+            if (notify && readResearchPlan().fields.some(field => field.value) &&
+                !window.confirm("入力した研究計画を記入例で上書きしますか？")) return;
             const type = sessionState.researchType;
             const planSamples = {
                 hypothesis: {
@@ -1129,7 +1158,7 @@
             }
             switchStudentTab('plan');
             checkMagicWords();
-            showToast("壁打ちメモを「②研究計画＆診断」タブへ転記しました", "success");
+            showToast("壁打ちメモを「②計画を書く」タブへ転記しました", "success");
         }
 
         // ------------------------------------------
@@ -1175,6 +1204,23 @@
                 value: document.getElementById(`plan-${key}`).value.trim()
             }));
             return { rType, fields };
+        }
+
+        function downloadPlanMemo() {
+            const { rType, fields } = readResearchPlan();
+            if (!fields.some(field => field.value)) {
+                showToast("書き出す前に研究計画を入力してください", "warning");
+                return;
+            }
+            const memo = [`研究計画メモ（${rType.label}）`, ...fields.map(({ label, value }) => `【${label}】\n${value || "（未入力）"}`)].join("\n\n");
+            const url = URL.createObjectURL(new Blob(["\uFEFF", memo], { type: "text/plain;charset=utf-8" }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "研究計画メモ.txt";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         function buildPlanPrompt({ rType, fields }) {
@@ -1288,7 +1334,7 @@ ${plan}
 
         function renderRubricDiagnosis() {
             const items = getRubricItemsByType(sessionState.researchType);
-            const scores = sessionState.rubricScores;
+            const scores = sessionState.rubricScores[sessionState.researchType] ??= Array(items.length).fill(null);
             const container = document.getElementById('rubric-items-container');
 
             container.innerHTML = items.map((item, idx) => `
@@ -1297,9 +1343,9 @@ ${plan}
                         <span class="text-[10px] font-bold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded">${item.cat}</span>
                         <div class="text-xs font-bold text-slate-800 mt-1">${item.text}</div>
                     </div>
-                    <div class="flex items-center gap-1 shrink-0">
+                    <div class="flex flex-wrap items-center gap-1 shrink-0">
                         ${[0, 1, 2, 3].map(pt => `
-                            <button type="button" onclick="setRubricScore(${idx}, ${pt})" class="w-8 h-8 rounded-lg text-xs font-bold border transition ${scores[idx] === pt ? 'bg-cyan-600 text-white border-cyan-600 shadow-xs' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
+                            <button type="button" onclick="setRubricScore(${idx}, ${pt})" aria-pressed="${scores[idx] === pt}" class="min-w-11 min-h-11 rounded-lg text-xs font-bold border transition ${scores[idx] === pt ? 'bg-cyan-600 text-white border-cyan-600 shadow-xs' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
                                 ${pt}
                             </button>
                         `).join('')}
@@ -1311,21 +1357,31 @@ ${plan}
         }
 
         function setRubricScore(idx, pt) {
-            sessionState.rubricScores[idx] = pt;
+            sessionState.rubricScores[sessionState.researchType][idx] = pt;
             renderRubricDiagnosis();
         }
 
         function updateRubricSummary(items, scores) {
-            const total = scores.reduce((a, b) => a + b, 0);
-            document.getElementById('rubric-total-score').textContent = total;
+            const evaluated = scores.filter(score => score !== null);
+            const total = evaluated.reduce((sum, score) => sum + score, 0);
+            document.getElementById('rubric-progress').textContent = `評価済み ${evaluated.length} / ${items.length}`;
+            document.getElementById('rubric-total-score').textContent = evaluated.length
+                ? `合計 ${total} / ${evaluated.length * 3}点`
+                : "合計 ―";
 
-            let minScore = Math.min(...scores);
             const adviceText = document.getElementById('rubric-advice-text');
+            if (!evaluated.length) {
+                adviceText.textContent = "評価すると、点を付けた項目から見直しのヒントが出ます。";
+                return;
+            }
+            const minScore = Math.min(...evaluated);
             if (minScore === 3) {
-                adviceText.textContent = "素晴らしい！すべての評価基準で満点レベルに達しています。発表時間内に収まるかリハーサルを行いましょう。";
+                adviceText.textContent = evaluated.length === items.length
+                    ? "全項目を3点と評価しました。発表時間に収まるか確認しましょう。"
+                    : "評価済みの項目はすべて3点です。続けて未評価の項目を確認しましょう。";
             } else {
-                const weakItems = items.filter((_, i) => scores[i] === minScore).slice(0, 2);
-                adviceText.innerHTML = weakItems.map(w => `・<strong>${w.text}（現在${minScore}点）</strong>：${w.tip}`).join("<br>");
+                const weakItems = items.filter((_, index) => scores[index] === minScore).slice(0, 2);
+                adviceText.innerHTML = weakItems.map(item => `・<strong>${item.text}（${minScore}点）</strong>：${item.tip}`).join("<br>");
             }
         }
 
